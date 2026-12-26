@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Absensi Santri TPQ Diinul Kariim</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+  <style>
+    :root { --bg:#f1f5f9; --card:#ffffff; --line:#e2e8f0; --pri:#0f766e; --text:#0f172a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 14px 14px 86px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .header-box { display:flex; align-items:center; gap:12px; }
+    .logo-img { width:52px; height:52px; object-fit:contain; border-radius:10px; border:1px solid var(--line); background:#fff; display:none; }
+    h1 { margin:0 0 3px; font-size:19px; }
+    .muted { color:#64748b; font-size:13px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    input, select, button { padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; }
+    input, select { flex:1; min-width:150px; background:#fff; }
+    button { background:var(--pri); color:#fff; border:none; cursor:pointer; font-weight:600; }
+    button.sec { background:#334155; }
+    button.ghost { background:#e2e8f0; color:#0f172a; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    #reader { width:100%; border-radius:10px; overflow:hidden; margin-top:10px; }
+    .banner { padding:10px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--line); margin-top:10px; font-size:14px; }
+    .banner.ok { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .banner.err { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; }
+    .btn-sm { padding:5px 8px; font-size:12px; border-radius:6px; text-decoration:none; display:inline-block; }
+    .wa-btn { background:#16a34a; color:#fff; }
+    .nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; justify-content:center; gap:8px; padding:8px; z-index:10; }
+    .nav button { flex:1; max-width:210px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header-box">
+        <img id="logoImg" class="logo-img" alt="Logo TPQ Diinul Kariim" />
+        <div>
+          <h1>Absensi Santri TPQ Diinul Kariim</h1>
+          <div class="muted" id="pembinaLabel">Terhubung ke Google Sheets TPQ Diinul Kariim</div>
+        </div>
+      </div>
+      <div class="row">
+        <input id="apiUrl" type="url" placeholder="Tempel URL Web App /exec Anda di sini" />
+        <button id="btnConnect" class="sec" type="button">Hubungkan</button>
+      </div>
+      <div class="row">
+        <select id="sheetSelect"><option value="">-- Pilih Kelas / Pembina --</option></select>
+        <button id="btnLinkIzin" class="ghost" type="button">Salin Link Izin</button>
+      </div>
+    </div>
+
+    <section id="tabAbsen">
+      <div class="card">
+        <strong>1. Scan Kamera (Live)</strong>
+        <div class="row">
+          <button id="btnStart" type="button">Scan Kamera</button>
+          <button id="btnSwitch" class="sec" type="button" disabled>Ganti Kamera</button>
+          <button id="btnStop" class="ghost" type="button" disabled>Stop Kamera</button>
+        </div>
+        <div id="reader"></div>
+
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0" />
+        <strong>2. Upload Foto Barcode</strong>
+        <div class="row">
+          <input id="fileInput" type="file" accept="image/*" />
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0" />
+        <strong>3. Input Cepat / Scanner USB / Manual</strong>
+        <div class="row">
+          <input id="kodeInput" type="text" placeholder="Scan USB / ketik ID atau Nama Santri..." autocomplete="off" />
+          <select id="santriSelect"><option value="">-- Atau Pilih Nama Santri --</option></select>
+          <select id="statusSelect">
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpa">Alpa</option>
+          </select>
+          <button id="btnSimpan" type="button">Simpan</button>
+        </div>
+
+        <div id="banner" class="banner">Siap digunakan.</div>
+        <div id="waWrap" class="row"></div>
+      </div>
+    </section>
+
+    <section id="tabRekap" class="hidden">
+      <div class="card" style="overflow-x:auto">
+        <strong>Rekap Kehadiran Kelas</strong>
+        <table style="margin-top:8px">
+          <thead>
+            <tr>
+              <th>No</th><th>Nama Santri</th><th>ID</th><th>H</th><th>I</th><th>S</th><th>A</th><th>WA Orang Tua</th>
+            </tr>
+          </thead>
+          <tbody id="rekapBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="nav">
+    <button id="navAbsen" type="button">Scan & Absen</button>
+    <button id="navRekap" class="ghost" type="button">Rekap & Nomor WA</button>
+  </div>
+
+  <script>
+    const STORAGE_URL = 'tpq_diinul_kariim_exec_url';
+    const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec';
+
+    const el = (id) => document.getElementById(id);
+    const apiUrlEl = el('apiUrl');
+    const sheetEl = el('sheetSelect');
+    const kodeEl = el('kodeInput');
+    const santriEl = el('santriSelect');
+    const statusEl = el('statusSelect');
+
+    apiUrlEl.value = localStorage.getItem(STORAGE_URL) || DEFAULT_EXEC;
+
+    let pembinaInfo = {};
+    let santriList = [];
+    let scanner = null;
+    let cameras = [];
+    let camIndex = 0;
+    let lastScanCode = '';
+    let lastScanTime = 0;
+
+    function setBanner(msg, type = '') {
+      const b = el('banner');
+      b.textContent = msg;
+      b.className = 'banner ' + type;
+    }
+
+    function updatePembinaLabel() {
+      const s = sheetEl.value;
+      const info = pembinaInfo[s];
+      el('pembinaLabel').textContent = info
+        ? `Pembina: ${info.nama} (${s})`
+        : 'Terhubung ke Google Sheets TPQ Diinul Kariim';
+    }
+
+    async function loadInit(selectedSheet = '') {
+      const base = apiUrlEl.value.trim();
+      if (!base) return setBanner('Masukkan URL Web App /exec.', 'err');
+      localStorage.setItem(STORAGE_URL, base);
+
+      setBanner('Memuat daftar kelas & santri...');
+      try {
+        const q = selectedSheet ? `&sheet=${encodeURIComponent(selectedSheet)}` : '';
+        const res = await fetch(`${base}?api=init${q}`);
+        const data = await res.json();
+        if (!data.sukses) return setBanner('Gagal memuat data dari Apps Script.', 'err');
+
+        if (data.logoDataUrl) {
+          const img = el('logoImg');
+          img.src = data.logoDataUrl;
+          img.style.display = 'block';
+        }
+
+        pembinaInfo = data.pembinaInfo || {};
+        sheetEl.innerHTML = '';
+        (data.daftarSheet || []).forEach(nama => {
+          const opt = document.createElement('option');
+          opt.value = nama;
+          opt.textContent = nama;
+          sheetEl.appendChild(opt);
+        });
+        if (data.sheetAktif) sheetEl.value = data.sheetAktif;
+        updatePembinaLabel();
+
+        santriList = data.santri || [];
+        renderSantriDropdown();
+        renderRekapTable();
+        setBanner(`Terhubung (${santriList.length} santri di ${sheetEl.value}).`, 'ok');
+      } catch (err) {
+        setBanner('Gagal terhubung. Pastikan sudah Deploy ulang Apps Script (Anyone).', 'err');
+      }
+    }
+
+    async function loadSantriOnly() {
+      const base = apiUrlEl.value.trim();
+      const namaSheet = sheetEl.value;
+      if (!base || !namaSheet) return;
+      updatePembinaLabel();
+      setBanner(`Memuat data ${namaSheet}...`);
+      try {
+        const res = await fetch(`${base}?api=santri&sheet=${encodeURIComponent(namaSheet)}`);
+        const data = await res.json();
+        santriList = data.santri || [];
+        renderSantriDropdown();
+        renderRekapTable();
+        setBanner(`Siap absen ${namaSheet} (${santriList.length} santri).`, 'ok');
+      } catch (err) {
+        setBanner('Gagal memuat santri: ' + err.message, 'err');
+      }
+    }
+
+    function renderSantriDropdown() {
+      santriEl.innerHTML = '<option value="">-- Atau Pilih Nama Santri --</option>';
+      santriList.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.barcode || s.idPendek || s.nama;
+        opt.textContent = `${s.nama}${s.idPendek ? ' (' + s.idPendek + ')' : ''}`;
+        santriEl.appendChild(opt);
+      });
+    }
+
+    function renderRekapTable() {
+      const body = el('rekapBody');
+      body.innerHTML = '';
+      santriList.forEach(s => {
+        const waDigits = String(s.noWa || '').replace(/\D/g, '');
+        const waHref = waDigits
+          ? `https://wa.me/${waDigits}?text=${encodeURIComponent("Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *" + s.nama + "* (" + sheetEl.value + "): Hadir " + s.hadir + ", Izin " + s.izin + ", Sakit " + s.sakit + ", Alpa " + s.alpa + " — TPQ Diinul Kariim")}`
+          : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.no}</td>
+          <td>${s.nama}</td>
+          <td>${s.idPendek || '-'}</td>
+          <td>${s.hadir}</td>
+          <td>${s.izin}</td>
+          <td>${s.sakit}</td>
+          <td>${s.alpa}</td>
+          <td>
+            ${waHref ? `<a class="btn-sm wa-btn" target="_blank" rel="noopener" href="${waHref}">WA</a>` : '<span class="muted">Kosong</span>'}
+            <button class="btn-sm ghost" type="button" onclick="editWa('${s.nama.replace(/'/g, "\\'")}', '${waDigits}')">Edit</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    window.editWa = async function(namaSantri, waLama) {
+      const baru = prompt(`Nomor WA Orang Tua untuk ${namaSantri} (contoh: 628123456789):`, waLama || '628');
+      if (baru === null) return;
+      const base = apiUrlEl.value.trim();
+      setBanner(`Menyimpan nomor WA ${namaSantri}...`);
+      try {
+        await fetch(base, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateNoWa',
+            namaSheet: sheetEl.value,
+            namaSantri: namaSantri,
+            noWaBaru: baru
+          })
+        });
+        await loadSantriOnly();
+      } catch (err) {
+        setBanner('Gagal simpan WA: ' + err.message, 'err');
+      }
+    };
+
+    async function kirimAbsen(kodeRaw) {
+      const base = apiUrlEl.value.trim();
+      const namaSheet = sheetEl.value;
+      const kode = String(kodeRaw || '').trim();
+      const status = statusEl.value;
+
+      if (!base) return setBanner('URL /exec belum diisi.', 'err');
+      if (!namaSheet) return setBanner('Pilih kelas/pembina dulu.', 'err');
+      if (!kode) return setBanner('Kode/nama santri kosong.', 'err');
+
+      const norm = kode.toLowerCase();
+      const match = santriList.find(s =>
+        (s.barcode && s.barcode.toLowerCase() === norm) ||
+        (s.idPendek && s.idPendek.toLowerCase() === norm) ||
+        (s.nama && s.nama.toLowerCase() === norm)
+      );
+
+      if (!match) {
+        return setBanner(`Kode/nama tidak ditemukan di ${namaSheet}: ${kode}`, 'err');
+      }
+
+      setBanner(`Menyimpan ${status} untuk ${match.nama}...`);
+      try {
+        await fetch(base, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'simpanAbsensi',
+            namaSheet: namaSheet,
+            kode: kode,
+            status: status
+          })
+        });
+
+        if (status === 'Hadir') match.hadir++;
+        else if (status === 'Izin') match.izin++;
+        else if (status === 'Sakit') match.sakit++;
+        else if (status === 'Alpa') match.alpa++;
+
+        renderRekapTable();
+        setBanner(`Tercatat ${status} untuk ${match.nama} (${namaSheet}).`, 'ok');
+
+        const waWrap = el('waWrap');
+        waWrap.innerHTML = '';
+        const waDigits = String(match.noWa || '').replace(/\D/g, '');
+        if (waDigits) {
+          const pesanWa =
+            `Assalamu'alaikum Bapak/Ibu, laporan kehadiran ananda *${match.nama}* (${namaSheet}) hari ini: *${status}*\n` +
+            `Rekap: Hadir ${match.hadir}, Izin ${match.izin}, Sakit ${match.sakit}, Alpa ${match.alpa}\n— TPQ Diinul Kariim`;
+          const a = document.createElement('a');
+          a.className = 'btn-sm wa-btn';
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(pesanWa)}`;
+          a.textContent = `Kirim WA ke Orang Tua (${match.nama})`;
+          waWrap.appendChild(a);
+        }
+      } catch (err) {
+        setBanner('Gagal menyimpan absensi: ' + err.message, 'err');
+      }
+    }
+
+    async function startCamera() {
+      if (scanner) return;
+      scanner = new Html5Qrcode('reader');
+      try {
+        cameras = await Html5Qrcode.getCameras();
+        if (!cameras.length) throw new Error('Kamera tidak terdeteksi.');
+        const camId = cameras[camIndex % cameras.length].id;
+        await scanner.start(
+          camId,
+          { fps: 10, qrbox: { width: 250, height: 140 } },
+          (decoded) => {
+            const now = Date.now();
+            if (decoded === lastScanCode && now - lastScanTime < 2500) return;
+            lastScanCode = decoded;
+            lastScanTime = now;
+            kodeEl.value = decoded;
+            kirimAbsen(decoded);
+          }
+        );
+        el('btnStart').disabled = true;
+        el('btnStop').disabled = false;
+        el('btnSwitch').disabled = cameras.length < 2;
+        setBanner('Kamera aktif. Arahkan barcode kartu santri.');
+      } catch (err) {
+        scanner = null;
+        setBanner('Kamera gagal dibuka: ' + (err.message || err), 'err');
+      }
+    }
+
+    async function stopCamera() {
+      if (!scanner) return;
+      await scanner.stop();
+      await scanner.clear();
+      scanner = null;
+      el('btnStart').disabled = false;
+      el('btnStop').disabled = true;
+      el('btnSwitch').disabled = true;
+      setBanner('Kamera dihentikan.');
+    }
+
+    el('btnConnect').addEventListener('click', () => loadInit());
+    sheetEl.addEventListener('change', loadSantriOnly);
+
+    el('btnStart').addEventListener('click', startCamera);
+    el('btnStop').addEventListener('click', stopCamera);
+    el('btnSwitch').addEventListener('click', async () => {
+      camIndex++;
+      await stopCamera();
+      await startCamera();
+    });
+
+    el('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const temp = new Html5Qrcode('reader');
+      try {
+        const decoded = await temp.scanFile(file, true);
+        kodeEl.value = decoded;
+        await kirimAbsen(decoded);
+      } catch (err) {
+        setBanner('Barcode tidak terbaca dari gambar: ' + (err.message || err), 'err');
+      } finally {
+        await temp.clear().catch(() => {});
+        e.target.value = '';
+      }
+    });
+
+    santriEl.addEventListener('change', () => {
+      if (santriEl.value) kodeEl.value = santriEl.value;
+    });
+
+    el('btnSimpan').addEventListener('click', async () => {
+      const val = kodeEl.value || santriEl.value;
+      await kirimAbsen(val);
+      kodeEl.value = '';
+      santriEl.value = '';
+      kodeEl.focus();
+    });
+
+    kodeEl.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        await kirimAbsen(kodeEl.value);
+        kodeEl.value = '';
+      }
+    });
+
+    el('btnLinkIzin').addEventListener('click', async () => {
+      const base = apiUrlEl.value.trim();
+      if (!base) return;
+      const linkIzin = `${base}?page=izin`;
+      await navigator.clipboard.writeText(linkIzin);
+      setBanner('Link Form Izin Orang Tua disalin: ' + linkIzin, 'ok');
+    });
+
+    el('navAbsen').addEventListener('click', () => {
+      el('tabAbsen').classList.remove('hidden');
+      el('tabRekap').classList.add('hidden');
+      el('navAbsen').className = '';
+      el('navRekap').className = 'ghost';
+    });
+
+    el('navRekap').addEventListener('click', () => {
+      el('tabRekap').classList.remove('hidden');
+      el('tabAbsen').classList.add('hidden');
+      el('navRekap').className = '';
+      el('navAbsen').className = 'ghost';
+      renderRekapTable();
+    });
+
+    loadInit();
+  </script>
+</body>
+</html>

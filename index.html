@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Absensi Santri TPQ Diinul Kariim</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     :root {
       --bg: #f4f7f6;
@@ -29,7 +30,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
@@ -64,17 +65,24 @@
       margin-top: 12px;
       align-items: center;
     }
+    .row-between {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
     .hidden { display: none !important; }
     input, select, button {
       font: inherit;
       border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 9px 12px;
       background: #fff;
       color: var(--ink);
     }
     input[type="text"], input[type="url"], select {
-      flex: 1 1 200px;
+      flex: 1 1 190px;
       min-width: 0;
     }
     button {
@@ -86,12 +94,10 @@
     }
     button:hover { background: var(--primary-dark); }
     button.sec { background: var(--sec); }
-    button.ghost {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    button.sm { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    h2 { margin: 0 0 10px; font-size: 1rem; }
+    h2 { margin: 0; font-size: 1rem; }
     #reader {
       width: 100%;
       max-width: 480px;
@@ -117,24 +123,112 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 8px 9px;
       text-align: left;
       white-space: nowrap;
     }
     th { background: #f8fafc; }
+    .aksi-group { display: flex; gap: 6px; align-items: center; }
     .wa-link {
       display: inline-block;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       background: #16a34a;
       color: #fff;
       text-decoration: none;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
+    }
+
+    /* Modal Kartu Barcode */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .id-card {
+      border: 1.5px solid #0f766e;
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 42%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 195px;
+    }
+    .id-card.back {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%);
+      border-color: #475569;
+    }
+    .card-top { display: flex; gap: 10px; align-items: center; }
+    .card-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .card-title { font-weight: 700; font-size: 0.92rem; color: #0f766e; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+    .barcode-box {
+      text-align: center;
+      margin-top: 10px;
+      padding: 6px;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+    .barcode-box svg { max-width: 100%; height: auto; }
+    .back-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* Area Cetak Massal */
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap, .modal { display: none !important; }
+      #printArea {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 10px;
+      }
+      .print-pair {
+        page-break-inside: avoid;
+        display: grid;
+        gap: 6px;
+      }
     }
   </style>
 </head>
@@ -168,6 +262,7 @@
           <option value="ABSENSI SHARY">ABSENSI SHARY</option>
         </select>
         <button id="btnCopyLink" class="ghost" type="button">Salin Link Izin</button>
+        <button id="btnPrintAll" class="sec" type="button">Cetak Semua Kartu Kelas</button>
         <button id="btnRefresh" class="ghost" type="button">Refresh</button>
       </div>
 
@@ -212,7 +307,10 @@
     </div>
 
     <div class="card">
-      <h2>4. Daftar Santri & Rekap Kehadiran</h2>
+      <div class="row-between">
+        <h2>4. Daftar Santri, Barcode & Rekap Kehadiran</h2>
+        <input id="searchSantri" type="text" placeholder="Cari nama / ID santri..." style="max-width:240px;" />
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -220,20 +318,72 @@
               <th>No</th>
               <th>ID</th>
               <th>Nama Santri</th>
+              <th>No. WA</th>
               <th>H</th>
               <th>I</th>
               <th>S</th>
               <th>A</th>
-              <th>Kirim WA</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="santriBody">
-            <tr><td colspan="8">Memuat daftar santri...</td></tr>
+            <tr><td colspan="9">Memuat daftar santri...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
+
+  <!-- Modal Kartu Barcode Tampak Depan & Belakang -->
+  <div id="barcodeModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="row-between">
+        <h2>Kartu Barcode Santri (Depan & Belakang)</h2>
+        <div class="aksi-group">
+          <button id="btnPrintSingle" class="sm" type="button">Cetak / PDF</button>
+          <button id="btnCloseModal" class="ghost sm" type="button">Tutup</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="id-card">
+          <div class="card-top">
+            <img id="cardLogoFront" class="card-logo" alt="Logo TPQ" />
+            <div>
+              <div class="card-title">TPQ DIINUL KARIIM</div>
+              <div id="cardFrontKelas" class="card-sub">Kelas</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <div id="cardFrontNama" style="font-weight:700;font-size:1rem;">-</div>
+            <div id="cardFrontId" class="card-sub">ID: -</div>
+          </div>
+          <div class="barcode-box">
+            <svg id="barcodeSvg"></svg>
+          </div>
+        </div>
+
+        <div class="id-card back">
+          <div class="card-top">
+            <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" />
+            <div>
+              <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI</div>
+              <div class="card-sub">Informasi Wali & Panduan</div>
+            </div>
+          </div>
+          <ul class="back-list">
+            <li><strong>Nama:</strong> <span id="cardBackNama">-</span></li>
+            <li><strong>Pembina:</strong> <span id="cardBackPembina">-</span></li>
+            <li><strong>No. WA Wali:</strong> <span id="cardBackWa">-</span></li>
+            <li><strong>Kode Scan:</strong> <span id="cardBackKode">-</span></li>
+            <li>Jika berhalangan hadir, hubungi pembina atau gunakan Link Izin.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
 
   <script>
     const DEFAULT_EXEC =
@@ -244,6 +394,7 @@
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
     const santriSelect = document.getElementById("santriSelect");
+    const searchSantri = document.getElementById("searchSantri");
     const pembinaInfo = document.getElementById("pembinaInfo");
     const logoImg = document.getElementById("logoImg");
     const statusMsg = document.getElementById("statusMsg");
@@ -254,6 +405,7 @@
     const btnConnect = document.getElementById("btnConnect");
     const btnRefresh = document.getElementById("btnRefresh");
     const btnCopyLink = document.getElementById("btnCopyLink");
+    const btnPrintAll = document.getElementById("btnPrintAll");
     const btnStartCam = document.getElementById("btnStartCam");
     const btnSwitchCam = document.getElementById("btnSwitchCam");
     const btnStopCam = document.getElementById("btnStopCam");
@@ -262,6 +414,11 @@
     const statusSelect = document.getElementById("statusSelect");
     const photoInput = document.getElementById("photoInput");
 
+    const barcodeModal = document.getElementById("barcodeModal");
+    const btnCloseModal = document.getElementById("btnCloseModal");
+    const btnPrintSingle = document.getElementById("btnPrintSingle");
+    const printArea = document.getElementById("printArea");
+
     let html5Qr = null;
     let cameras = [];
     let currentCamIdx = 0;
@@ -269,6 +426,7 @@
     let lastScanTime = 0;
     let pembinaMap = {};
     let santriList = [];
+    let currentLogoSrc = FALLBACK_LOGO;
 
     function getExecUrl() {
       return (apiUrlEl.value || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
@@ -308,11 +466,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        if (!data.sukses) {
-          throw new Error(data.pesan || "Respon server tidak valid.");
-        }
+        if (!data.sukses) throw new Error(data.pesan || "Respon server tidak valid.");
 
-        logoImg.src = data.logoDataUrl || FALLBACK_LOGO;
+        currentLogoSrc = data.logoDataUrl || FALLBACK_LOGO;
+        logoImg.src = currentLogoSrc;
+        document.getElementById("cardLogoFront").src = currentLogoSrc;
+        document.getElementById("cardLogoBack").src = currentLogoSrc;
 
         pembinaMap = data.pembinaInfo || {};
         const sheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length
@@ -340,41 +499,179 @@
             })
             .join("");
 
-        renderTabelSantri(santriList, activeSheet);
+        renderTabelSantri();
       } catch (err) {
         pembinaInfo.textContent = "Gagal memuat data kelas";
         showMsg(statusMsg, `Gagal memuat data: ${err.message}`, true);
       }
     }
 
-    function renderTabelSantri(rows, activeSheet) {
-      if (!rows.length) {
-        santriBody.innerHTML = '<tr><td colspan="8">Belum ada data santri di kelas ini.</td></tr>';
+    function renderTabelSantri() {
+      const activeSheet = sheetSelect.value;
+      const q = (searchSantri.value || "").trim().toLowerCase();
+      const filtered = q
+        ? santriList.filter((st) =>
+            String(st.nama || "").toLowerCase().includes(q) ||
+            String(st.idPendek || "").toLowerCase().includes(q) ||
+            String(st.noWa || "").toLowerCase().includes(q)
+          )
+        : santriList;
+
+      if (!filtered.length) {
+        santriBody.innerHTML = '<tr><td colspan="9">Tidak ada data santri yang cocok.</td></tr>';
         return;
       }
-      santriBody.innerHTML = rows
+
+      santriBody.innerHTML = filtered
         .map((st, idx) => {
           const waNum = formatWaDigits(st.noWa);
           const waText = encodeURIComponent(
             `Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *${st.nama}* (${activeSheet}) — Hadir: ${st.hadir}, Izin: ${st.izin}, Sakit: ${st.sakit}, Alpa: ${st.alpa}. — TPQ Diinul Kariim`
           );
-          const waCell = waNum
+          const waBtn = waNum
             ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">WA</a>`
             : "-";
+
           return `
             <tr>
               <td>${escapeHtml(st.no || idx + 1)}</td>
               <td>${escapeHtml(st.idPendek || "-")}</td>
               <td>${escapeHtml(st.nama || "")}</td>
+              <td>${escapeHtml(waNum || "-")}</td>
               <td>${escapeHtml(st.hadir ?? 0)}</td>
               <td>${escapeHtml(st.izin ?? 0)}</td>
               <td>${escapeHtml(st.sakit ?? 0)}</td>
               <td>${escapeHtml(st.alpa ?? 0)}</td>
-              <td>${waCell}</td>
+              <td>
+                <div class="aksi-group">
+                  <button class="ghost sm" type="button" data-action="edit-wa" data-idx="${idx}">Edit WA</button>
+                  <button class="sec sm" type="button" data-action="barcode" data-idx="${idx}">Barcode</button>
+                  ${waBtn}
+                </div>
+              </td>
             </tr>
           `;
         })
         .join("");
+
+      santriBody.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const st = filtered[idx];
+          if (!st) return;
+          if (btn.getAttribute("data-action") === "edit-wa") {
+            editNoWaSantri(st.nama, st.noWa);
+          } else {
+            bukaKartuBarcode(st, activeSheet);
+          }
+        });
+      });
+    }
+
+    async function editNoWaSantri(namaSantri, noWaLama) {
+      const input = prompt(`Edit nomor WA untuk ${namaSantri} (contoh: 6281234567890):`, noWaLama || "");
+      if (input === null) return;
+
+      try {
+        const res = await fetch(getExecUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateNoWa",
+            namaSheet: sheetSelect.value,
+            namaSantri,
+            noWaBaru: input.trim()
+          })
+        });
+        const data = await res.json();
+        if (!data.sukses) throw new Error(data.pesan || "Gagal memperbarui nomor WA.");
+        showMsg(statusMsg, data.pesan || "Nomor WA berhasil diperbarui.");
+        await loadInitData(sheetSelect.value);
+      } catch (err) {
+        showMsg(statusMsg, `Gagal edit WA: ${err.message}`, true);
+      }
+    }
+
+    function bukaKartuBarcode(st, activeSheet) {
+      const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
+      const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
+      const waClean = formatWaDigits(st.noWa) || "-";
+
+      document.getElementById("cardFrontKelas").textContent = activeSheet;
+      document.getElementById("cardFrontNama").textContent = st.nama || "-";
+      document.getElementById("cardFrontId").textContent = `ID: ${st.idPendek || "-"}`;
+
+      document.getElementById("cardBackNama").textContent = st.nama || "-";
+      document.getElementById("cardBackPembina").textContent = pembina;
+      document.getElementById("cardBackWa").textContent = waClean;
+      document.getElementById("cardBackKode").textContent = kode || "-";
+
+      JsBarcode("#barcodeSvg", kode || "TPQ", {
+        format: "CODE128",
+        displayValue: true,
+        fontSize: 13,
+        height: 52,
+        margin: 4
+      });
+
+      barcodeModal.classList.remove("hidden");
+    }
+
+    function cetakSemuaKartuKelas() {
+      if (!santriList.length) {
+        showMsg(statusMsg, "Tidak ada data santri untuk dicetak.", true);
+        return;
+      }
+      const activeSheet = sheetSelect.value;
+      const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
+
+      printArea.innerHTML = santriList
+        .map((st, i) => {
+          const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
+          const waClean = formatWaDigits(st.noWa) || "-";
+          return `
+            <div class="print-pair">
+              <div class="id-card">
+                <div class="card-top">
+                  <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
+                  <div>
+                    <div class="card-title">TPQ DIINUL KARIIM</div>
+                    <div class="card-sub">${escapeHtml(activeSheet)}</div>
+                  </div>
+                </div>
+                <div style="margin-top:8px;">
+                  <div style="font-weight:700;">${escapeHtml(st.nama)}</div>
+                  <div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div>
+                </div>
+                <div class="barcode-box">
+                  <svg class="print-barcode" data-code="${escapeHtml(kode || "TPQ")}" id="pbc_${i}"></svg>
+                </div>
+              </div>
+              <div class="id-card back">
+                <div class="card-title" style="color:#334155;">TAMPAK BELAKANG</div>
+                <ul class="back-list">
+                  <li><strong>Nama:</strong> ${escapeHtml(st.nama)}</li>
+                  <li><strong>Pembina:</strong> ${escapeHtml(pembina)}</li>
+                  <li><strong>No. WA Wali:</strong> ${escapeHtml(waClean)}</li>
+                  <li><strong>Kode Scan:</strong> ${escapeHtml(kode || "-")}</li>
+                </ul>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      printArea.querySelectorAll("svg.print-barcode").forEach((svg) => {
+        JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
+          format: "CODE128",
+          displayValue: true,
+          fontSize: 12,
+          height: 44,
+          margin: 2
+        });
+      });
+
+      window.print();
     }
 
     async function submitAbsensi(codeOrName, status = "Hadir") {
@@ -384,13 +681,6 @@
         return;
       }
 
-      const payload = {
-        action: "simpanAbsensi",
-        namaSheet: sheetSelect.value,
-        kode: clean,
-        status
-      };
-
       try {
         btnSave.disabled = true;
         waActionBox.classList.add("hidden");
@@ -399,16 +689,17 @@
         const res = await fetch(getExecUrl(), {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            action: "simpanAbsensi",
+            namaSheet: sheetSelect.value,
+            kode: clean,
+            status
+          })
         });
         const data = await res.json();
-
-        if (!data.sukses) {
-          throw new Error(data.pesan || "Gagal menyimpan absensi.");
-        }
+        if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
 
         showMsg(statusMsg, data.pesan || `Absensi "${clean}" (${status}) tersimpan.`);
-
         if (data.noWa && data.pesanWa) {
           const waHref = `https://wa.me/${encodeURIComponent(data.noWa)}?text=${encodeURIComponent(data.pesanWa)}`;
           waActionBox.innerHTML = `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">Kirim Laporan ke WA Wali Santri</a>`;
@@ -429,26 +720,17 @@
       clearMsg(camMsg);
       const readerEl = document.getElementById("reader");
       readerEl.style.display = "block";
-
-      if (!html5Qr) {
-        html5Qr = new Html5Qrcode("reader");
-      }
+      if (!html5Qr) html5Qr = new Html5Qrcode("reader");
 
       try {
-        if (!cameras.length) {
-          cameras = await Html5Qrcode.getCameras();
-        }
-        if (!cameras.length) {
-          throw new Error("Kamera tidak ditemukan pada perangkat.");
-        }
+        if (!cameras.length) cameras = await Html5Qrcode.getCameras();
+        if (!cameras.length) throw new Error("Kamera tidak ditemukan pada perangkat.");
 
         const backIdx = cameras.findIndex((c) => /back|rear|environment/i.test(c.label));
         if (backIdx >= 0 && currentCamIdx === 0) currentCamIdx = backIdx;
 
-        const deviceId = cameras[currentCamIdx % cameras.length].id;
-
         await html5Qr.start(
-          deviceId,
+          cameras[currentCamIdx % cameras.length].id,
           { fps: 10, qrbox: { width: 240, height: 150 } },
           async (decodedText) => {
             const now = Date.now();
@@ -471,9 +753,7 @@
     }
 
     async function stopCamera() {
-      if (html5Qr && html5Qr.isScanning) {
-        await html5Qr.stop();
-      }
+      if (html5Qr && html5Qr.isScanning) await html5Qr.stop();
       document.getElementById("reader").style.display = "none";
       btnStartCam.disabled = false;
       btnSwitchCam.disabled = true;
@@ -483,10 +763,16 @@
     btnConnect.addEventListener("click", () => loadInitData(sheetSelect.value));
     btnRefresh.addEventListener("click", () => loadInitData(sheetSelect.value));
     sheetSelect.addEventListener("change", () => loadInitData(sheetSelect.value));
+    searchSantri.addEventListener("input", renderTabelSantri);
+    btnPrintAll.addEventListener("click", cetakSemuaKartuKelas);
+    btnPrintSingle.addEventListener("click", () => window.print());
+    btnCloseModal.addEventListener("click", () => barcodeModal.classList.add("hidden"));
+    barcodeModal.addEventListener("click", (e) => {
+      if (e.target === barcodeModal) barcodeModal.classList.add("hidden");
+    });
 
     btnCopyLink.addEventListener("click", async () => {
-      const execBase = getExecUrl();
-      const link = `${execBase}?page=izin&kelas=${encodeURIComponent(sheetSelect.value)}`;
+      const link = `${getExecUrl()}?page=izin&kelas=${encodeURIComponent(sheetSelect.value)}`;
       try {
         await navigator.clipboard.writeText(link);
         showMsg(statusMsg, "Link Form Izin Orang Tua berhasil disalin.");
@@ -496,7 +782,6 @@
     });
 
     btnStartCam.addEventListener("click", startCamera);
-    btnStopCam.disabled = true;
     btnStopCam.addEventListener("click", stopCamera);
     btnSwitchCam.addEventListener("click", async () => {
       if (!cameras.length) return;
@@ -506,8 +791,7 @@
     });
 
     btnSave.addEventListener("click", () => {
-      const val = manualCode.value.trim() || santriSelect.value;
-      submitAbsensi(val, statusSelect.value);
+      submitAbsensi(manualCode.value.trim() || santriSelect.value, statusSelect.value);
     });
 
     manualCode.addEventListener("keydown", (e) => {
@@ -534,8 +818,7 @@
     });
 
     const params = new URLSearchParams(window.location.search);
-    const paramSheet = params.get("sheet") || "";
-    loadInitData(paramSheet);
+    loadInitData(params.get("sheet") || "");
   </script>
 </body>
 </html>

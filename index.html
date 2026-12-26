@@ -20,7 +20,7 @@
       --ok-bg: #dcfce7;
       --ok-ink: #166534;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -154,7 +154,6 @@
         </div>
       </div>
 
-      <!-- Tersembunyi secara bawaan; URL /exec otomatis terpakai -->
       <div class="row hidden" id="apiRow">
         <input
           id="apiUrl"
@@ -286,11 +285,9 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
     }
 
     function formatWaDigits(raw) {
@@ -315,11 +312,7 @@
           throw new Error(data.pesan || "Respon server tidak valid.");
         }
 
-        if (data.logoDataUrl) {
-          logoImg.src = data.logoDataUrl;
-        } else {
-          logoImg.src = FALLBACK_LOGO;
-        }
+        logoImg.src = data.logoDataUrl || FALLBACK_LOGO;
 
         pembinaMap = data.pembinaInfo || {};
         const sheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length

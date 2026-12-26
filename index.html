@@ -48,8 +48,8 @@
       flex-wrap: wrap;
     }
     .logo {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--border);
@@ -106,9 +106,17 @@
       border-radius: 10px;
       font-size: 0.92rem;
       display: none;
+      line-height: 1.45;
     }
     .msg.err { display: block; background: var(--danger-bg); color: var(--danger-ink); }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+    .wa-banner {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     .table-wrap { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td {
@@ -120,12 +128,12 @@
     th { background: #f8fafc; }
     .wa-link {
       display: inline-block;
-      padding: 5px 9px;
+      padding: 6px 11px;
       border-radius: 8px;
       background: #16a34a;
       color: #fff;
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
     }
   </style>
@@ -137,7 +145,7 @@
         <img
           id="logoImg"
           class="logo"
-          src="https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA"
+          src="https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA=s512"
           alt="Logo TPQ"
         />
         <div>
@@ -146,6 +154,7 @@
         </div>
       </div>
 
+      <!-- Tersembunyi secara bawaan; URL /exec otomatis terpakai -->
       <div class="row hidden" id="apiRow">
         <input
           id="apiUrl"
@@ -164,6 +173,7 @@
       </div>
 
       <div id="statusMsg" class="msg"></div>
+      <div id="waActionBox" class="wa-banner hidden"></div>
     </div>
 
     <div class="card">
@@ -196,27 +206,30 @@
           <option value="Hadir">Hadir</option>
           <option value="Izin">Izin</option>
           <option value="Sakit">Sakit</option>
-          <option value="Alpha">Alpha</option>
+          <option value="Alpa">Alpa</option>
         </select>
         <button id="btnSave" type="button">Simpan</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>4. Rekap Hari Ini</h2>
+      <h2>4. Daftar Santri & Rekap Kehadiran</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>No</th>
               <th>ID</th>
               <th>Nama Santri</th>
-              <th>Status</th>
-              <th>Waktu</th>
-              <th>WA</th>
+              <th>H</th>
+              <th>I</th>
+              <th>S</th>
+              <th>A</th>
+              <th>Kirim WA</th>
             </tr>
           </thead>
-          <tbody id="rekapBody">
-            <tr><td colspan="5">Belum ada data rekap.</td></tr>
+          <tbody id="santriBody">
+            <tr><td colspan="8">Memuat daftar santri...</td></tr>
           </tbody>
         </table>
       </div>
@@ -226,8 +239,8 @@
   <script>
     const DEFAULT_EXEC =
       "https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec";
-    const DEFAULT_LOGO =
-      "https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA";
+    const FALLBACK_LOGO =
+      "https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA=s512";
 
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
@@ -235,8 +248,9 @@
     const pembinaInfo = document.getElementById("pembinaInfo");
     const logoImg = document.getElementById("logoImg");
     const statusMsg = document.getElementById("statusMsg");
+    const waActionBox = document.getElementById("waActionBox");
     const camMsg = document.getElementById("camMsg");
-    const rekapBody = document.getElementById("rekapBody");
+    const santriBody = document.getElementById("santriBody");
 
     const btnConnect = document.getElementById("btnConnect");
     const btnRefresh = document.getElementById("btnRefresh");
@@ -254,11 +268,11 @@
     let currentCamIdx = 0;
     let lastScanText = "";
     let lastScanTime = 0;
+    let pembinaMap = {};
     let santriList = [];
 
     function getExecUrl() {
-      const val = (apiUrlEl.value || DEFAULT_EXEC).trim();
-      return val || DEFAULT_EXEC;
+      return (apiUrlEl.value || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
     }
 
     function showMsg(el, text, isErr = false) {
@@ -279,6 +293,13 @@
         .replace(/"/g, """);
     }
 
+    function formatWaDigits(raw) {
+      let d = String(raw || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.startsWith("0")) d = "62" + d.slice(1);
+      return d;
+    }
+
     async function loadInitData(preferredSheet = "") {
       const baseUrl = getExecUrl();
       const targetSheet = preferredSheet || sheetSelect.value || "";
@@ -290,56 +311,72 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        logoImg.src = data.logoUrl || DEFAULT_LOGO;
+        if (!data.sukses) {
+          throw new Error(data.pesan || "Respon server tidak valid.");
+        }
 
-        const sheets = Array.isArray(data.sheets) && data.sheets.length
-          ? data.sheets
+        if (data.logoDataUrl) {
+          logoImg.src = data.logoDataUrl;
+        } else {
+          logoImg.src = FALLBACK_LOGO;
+        }
+
+        pembinaMap = data.pembinaInfo || {};
+        const sheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length
+          ? data.daftarSheet
           : ["ABSENSI SHARY"];
-        const activeSheet = data.activeSheet || targetSheet || sheets[0];
+        const activeSheet = data.sheetAktif || targetSheet || sheets[0];
 
         sheetSelect.innerHTML = sheets
           .map((s) => `<option value="${escapeHtml(s)}"${s === activeSheet ? " selected" : ""}>${escapeHtml(s)}</option>`)
           .join("");
 
-        pembinaInfo.textContent = data.pembina
-          ? `Pembina: ${data.pembina} (${activeSheet})`
+        const infoPembina = pembinaMap[activeSheet];
+        pembinaInfo.textContent = infoPembina && infoPembina.nama
+          ? `Pembina: ${infoPembina.nama} (${activeSheet})`
           : `Kelas: ${activeSheet}`;
 
         santriList = Array.isArray(data.santri) ? data.santri : [];
         santriSelect.innerHTML =
           '<option value="">-- Atau Pilih Nama Santri --</option>' +
           santriList
-            .map((st) => `<option value="${escapeHtml(st.id || st.nama)}">${escapeHtml(st.id ? `${st.id} - ${st.nama}` : st.nama)}</option>`)
+            .map((st) => {
+              const kodeVal = st.barcode || st.idPendek || st.nama;
+              const label = st.idPendek ? `${st.idPendek} - ${st.nama}` : st.nama;
+              return `<option value="${escapeHtml(kodeVal)}">${escapeHtml(label)}</option>`;
+            })
             .join("");
 
-        renderRekap(Array.isArray(data.rekap) ? data.rekap : []);
-        showMsg(statusMsg, `Terhubung ke ${activeSheet}.`);
+        renderTabelSantri(santriList, activeSheet);
       } catch (err) {
         pembinaInfo.textContent = "Gagal memuat data kelas";
         showMsg(statusMsg, `Gagal memuat data: ${err.message}`, true);
       }
     }
 
-    function renderRekap(rows) {
+    function renderTabelSantri(rows, activeSheet) {
       if (!rows.length) {
-        rekapBody.innerHTML = '<tr><td colspan="5">Belum ada data rekap hari ini.</td></tr>';
+        santriBody.innerHTML = '<tr><td colspan="8">Belum ada data santri di kelas ini.</td></tr>';
         return;
       }
-      rekapBody.innerHTML = rows
-        .map((r) => {
-          const waNum = String(r.wa || "").replace(/\D/g, "");
+      santriBody.innerHTML = rows
+        .map((st, idx) => {
+          const waNum = formatWaDigits(st.noWa);
           const waText = encodeURIComponent(
-            `Assalamu'alaikum, ananda ${r.nama || ""} tercatat ${r.status || "Hadir"} pada ${r.waktu || ""} di TPQ Diinul Kariim.`
+            `Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *${st.nama}* (${activeSheet}) — Hadir: ${st.hadir}, Izin: ${st.izin}, Sakit: ${st.sakit}, Alpa: ${st.alpa}. — TPQ Diinul Kariim`
           );
           const waCell = waNum
             ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">WA</a>`
             : "-";
           return `
             <tr>
-              <td>${escapeHtml(r.id || "")}</td>
-              <td>${escapeHtml(r.nama || "")}</td>
-              <td>${escapeHtml(r.status || "")}</td>
-              <td>${escapeHtml(r.waktu || "")}</td>
+              <td>${escapeHtml(st.no || idx + 1)}</td>
+              <td>${escapeHtml(st.idPendek || "-")}</td>
+              <td>${escapeHtml(st.nama || "")}</td>
+              <td>${escapeHtml(st.hadir ?? 0)}</td>
+              <td>${escapeHtml(st.izin ?? 0)}</td>
+              <td>${escapeHtml(st.sakit ?? 0)}</td>
+              <td>${escapeHtml(st.alpa ?? 0)}</td>
               <td>${waCell}</td>
             </tr>
           `;
@@ -355,23 +392,36 @@
       }
 
       const payload = {
-        action: "absen",
-        sheet: sheetSelect.value,
-        code: clean,
+        action: "simpanAbsensi",
+        namaSheet: sheetSelect.value,
+        kode: clean,
         status
       };
 
       try {
         btnSave.disabled = true;
+        waActionBox.classList.add("hidden");
+        waActionBox.innerHTML = "";
+
         const res = await fetch(getExecUrl(), {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json().catch(() => ({}));
-        if (data.ok === false) throw new Error(data.message || "Gagal menyimpan.");
+        const data = await res.json();
 
-        showMsg(statusMsg, data.message || `Absensi "${clean}" (${status}) tersimpan.`);
+        if (!data.sukses) {
+          throw new Error(data.pesan || "Gagal menyimpan absensi.");
+        }
+
+        showMsg(statusMsg, data.pesan || `Absensi "${clean}" (${status}) tersimpan.`);
+
+        if (data.noWa && data.pesanWa) {
+          const waHref = `https://wa.me/${encodeURIComponent(data.noWa)}?text=${encodeURIComponent(data.pesanWa)}`;
+          waActionBox.innerHTML = `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">Kirim Laporan ke WA Wali Santri</a>`;
+          waActionBox.classList.remove("hidden");
+        }
+
         manualCode.value = "";
         santriSelect.value = "";
         await loadInitData(sheetSelect.value);
@@ -442,17 +492,18 @@
     sheetSelect.addEventListener("change", () => loadInitData(sheetSelect.value));
 
     btnCopyLink.addEventListener("click", async () => {
-      const base = window.location.origin + window.location.pathname;
-      const link = `${base}?sheet=${encodeURIComponent(sheetSelect.value)}&mode=izin`;
+      const execBase = getExecUrl();
+      const link = `${execBase}?page=izin&kelas=${encodeURIComponent(sheetSelect.value)}`;
       try {
         await navigator.clipboard.writeText(link);
-        showMsg(statusMsg, "Link izin berhasil disalin.");
+        showMsg(statusMsg, "Link Form Izin Orang Tua berhasil disalin.");
       } catch {
         showMsg(statusMsg, link);
       }
     });
 
     btnStartCam.addEventListener("click", startCamera);
+    btnStopCam.disabled = true;
     btnStopCam.addEventListener("click", stopCamera);
     btnSwitchCam.addEventListener("click", async () => {
       if (!cameras.length) return;
@@ -491,9 +542,6 @@
 
     const params = new URLSearchParams(window.location.search);
     const paramSheet = params.get("sheet") || "";
-    if (params.get("mode") === "izin") {
-      statusSelect.value = "Izin";
-    }
     loadInitData(paramSheet);
   </script>
 </body>

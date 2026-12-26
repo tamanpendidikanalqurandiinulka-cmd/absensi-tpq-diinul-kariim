@@ -100,6 +100,15 @@
     button.sm { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     h2 { margin: 0; font-size: 1rem; }
+    .check-label {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
     #reader {
       width: 100%;
       max-width: 480px;
@@ -308,7 +317,13 @@
     </div>
 
     <div class="card">
-      <h2>1. Scan Kamera (Live)</h2>
+      <div class="row-between">
+        <h2>1. Scan Kamera (Live Beruntun)</h2>
+        <label class="check-label">
+          <input id="autoContinueCheck" type="checkbox" checked />
+          <span>Mode Beruntun (Kamera Tetap Menyala)</span>
+        </label>
+      </div>
       <div class="row">
         <button id="btnStartCam" type="button">Scan Kamera</button>
         <button id="btnSwitchCam" class="sec" type="button" disabled>Ganti Kamera</button>
@@ -442,6 +457,7 @@
     const waActionBox = document.getElementById("waActionBox");
     const camMsg = document.getElementById("camMsg");
     const santriBody = document.getElementById("santriBody");
+    const autoContinueCheck = document.getElementById("autoContinueCheck");
 
     const btnConnect = document.getElementById("btnConnect");
     const btnRefresh = document.getElementById("btnRefresh");
@@ -473,6 +489,8 @@
     let santriList = [];
     let currentLogoSrc = FALLBACK_LOGO;
     let activeModalSantri = null;
+    let isSubmittingScan = false;
+    const scanQueue = [];
 
     function getExecUrl() {
       return (apiUrlEl.value || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
@@ -505,6 +523,24 @@
       if (!d) return "";
       if (d.startsWith("0")) d = "62" + d.slice(1);
       return d;
+    }
+
+    function playScanFeedback() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(80);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (_) {}
     }
 
     async function loadInitData(preferredSheet = "") {
@@ -840,6 +876,66 @@
       }
     }
 
+    async function sendAbsensiRequest(codeOrName, status = "Hadir", fromCamera = false) {
+      const clean = String(codeOrName || "").trim();
+      if (!clean) {
+        showMsg(statusMsg, "Masukkan ID, nama, atau pilih santri terlebih dahulu.", true);
+        return;
+      }
+
+      const payload = {
+        action: "simpanAbsensi",
+        namaSheet: sheetSelect.value,
+        kode: clean,
+        status
+      };
+
+      const res = await fetch(getExecUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
+
+      const infoText = data.pesan || `Absensi "${clean}" (${status}) tersimpan.`;
+      showMsg(statusMsg, infoText);
+      if (fromCamera) {
+        showMsg(camMsg, `Terbaca & tercatat: ${clean} (${status})`, false);
+        playScanFeedback();
+      }
+
+      if (data.noWa && data.pesanWa) {
+        const waHref = `https://wa.me/${encodeURIComponent(data.noWa)}?text=${encodeURIComponent(data.pesanWa)}`;
+        waActionBox.innerHTML = `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">Kirim Laporan ke WA Wali Santri</a>`;
+        waActionBox.classList.remove("hidden");
+      }
+
+      return data;
+    }
+
+    async function processScanQueue() {
+      if (isSubmittingScan || !scanQueue.length) return;
+      isSubmittingScan = true;
+
+      const item = scanQueue.shift();
+      try {
+        await sendAbsensiRequest(item.code, item.status, true);
+        // Refresh tabel di latar belakang agar kamera tidak terputus
+        loadInitData(sheetSelect.value);
+      } catch (err) {
+        showMsg(statusMsg, `Gagal menyimpan: ${err.message}`, true);
+        showMsg(camMsg, `Gagal: ${err.message}`, true);
+      } finally {
+        isSubmittingScan = false;
+        if (scanQueue.length) {
+          processScanQueue();
+        } else if (!autoContinueCheck.checked) {
+          await stopCamera();
+        }
+      }
+    }
+
     async function submitAbsensi(codeOrName, status = "Hadir") {
       const clean = String(codeOrName || "").trim();
       if (!clean) {
@@ -851,27 +947,7 @@
         btnSave.disabled = true;
         waActionBox.classList.add("hidden");
         waActionBox.innerHTML = "";
-
-        const res = await fetch(getExecUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "simpanAbsensi",
-            namaSheet: sheetSelect.value,
-            kode: clean,
-            status
-          })
-        });
-        const data = await res.json();
-        if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
-
-        showMsg(statusMsg, data.pesan || `Absensi "${clean}" (${status}) tersimpan.`);
-        if (data.noWa && data.pesanWa) {
-          const waHref = `https://wa.me/${encodeURIComponent(data.noWa)}?text=${encodeURIComponent(data.pesanWa)}`;
-          waActionBox.innerHTML = `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">Kirim Laporan ke WA Wali Santri</a>`;
-          waActionBox.classList.remove("hidden");
-        }
-
+        await sendAbsensiRequest(clean, status, false);
         manualCode.value = "";
         santriSelect.value = "";
         await loadInitData(sheetSelect.value);
@@ -895,16 +971,30 @@
         const backIdx = cameras.findIndex((c) => /back|rear|environment/i.test(c.label));
         if (backIdx >= 0 && currentCamIdx === 0) currentCamIdx = backIdx;
 
+        const config = {
+          fps: 12,
+          qrbox: { width: 260, height: 150 }
+        };
+        if (window.Html5QrcodeSupportedFormats) {
+          config.formatsToSupport = [
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ];
+        }
+
         await html5Qr.start(
           cameras[currentCamIdx % cameras.length].id,
-          { fps: 10, qrbox: { width: 240, height: 150 } },
-          async (decodedText) => {
+          config,
+          (decodedText) => {
+            const clean = String(decodedText || "").trim();
+            if (!clean) return;
             const now = Date.now();
-            if (decodedText === lastScanText && now - lastScanTime < 2500) return;
-            lastScanText = decodedText;
+            if (clean === lastScanText && now - lastScanTime < 3500) return;
+            lastScanText = clean;
             lastScanTime = now;
-            manualCode.value = decodedText;
-            await submitAbsensi(decodedText, statusSelect.value);
+            manualCode.value = clean;
+            scanQueue.push({ code: clean, status: statusSelect.value });
+            processScanQueue();
           },
           () => {}
         );
@@ -972,15 +1062,27 @@
     photoInput.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+
       const fileScanner = new Html5Qrcode("readerFile");
       try {
-        const text = await fileScanner.scanFile(file, true);
+        let text = "";
+        if ("BarcodeDetector" in window) {
+          const bitmap = await createImageBitmap(file);
+          const detector = new BarcodeDetector({ formats: ["code_128", "qr_code"] });
+          const codes = await detector.detect(bitmap);
+          if (codes && codes.length) text = codes[0].rawValue || "";
+        }
+        if (!text) {
+          text = await fileScanner.scanFile(file, true);
+        }
+        if (!text) throw new Error("Kode tidak terdeteksi.");
+
         manualCode.value = text;
         await submitAbsensi(text, statusSelect.value);
       } catch (err) {
         showMsg(camMsg, `Gagal membaca barcode foto: ${err.message || err}`, true);
       } finally {
-        await fileScanner.clear();
+        try { await fileScanner.clear(); } catch (_) {}
         photoInput.value = "";
       }
     });

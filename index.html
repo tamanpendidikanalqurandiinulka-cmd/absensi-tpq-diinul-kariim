@@ -137,7 +137,7 @@
         <img
           id="logoImg"
           class="logo"
-          src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/240px-No_image_available.svg.png"
+          src="https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA"
           alt="Logo TPQ"
         />
         <div>
@@ -146,7 +146,6 @@
         </div>
       </div>
 
-      <!-- Disembunyikan agar tampilan HP/laptop bersih; URL /exec tetap dipakai otomatis -->
       <div class="row hidden" id="apiRow">
         <input
           id="apiUrl"
@@ -227,6 +226,8 @@
   <script>
     const DEFAULT_EXEC =
       "https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec";
+    const DEFAULT_LOGO =
+      "https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA";
 
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
@@ -270,6 +271,14 @@
       el.className = "msg";
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
     async function loadInitData(preferredSheet = "") {
       const baseUrl = getExecUrl();
       const targetSheet = preferredSheet || sheetSelect.value || "";
@@ -281,7 +290,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        if (data.logoUrl) logoImg.src = data.logoUrl;
+        logoImg.src = data.logoUrl || DEFAULT_LOGO;
 
         const sheets = Array.isArray(data.sheets) && data.sheets.length
           ? data.sheets
@@ -306,6 +315,7 @@
         renderRekap(Array.isArray(data.rekap) ? data.rekap : []);
         showMsg(statusMsg, `Terhubung ke ${activeSheet}.`);
       } catch (err) {
+        pembinaInfo.textContent = "Gagal memuat data kelas";
         showMsg(statusMsg, `Gagal memuat data: ${err.message}`, true);
       }
     }
@@ -335,14 +345,6 @@
           `;
         })
         .join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
     }
 
     async function submitAbsensi(codeOrName, status = "Hadir") {

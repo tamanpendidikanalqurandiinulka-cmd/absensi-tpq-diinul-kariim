@@ -6,6 +6,8 @@
   <title>Absensi Santri TPQ Diinul Kariim</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f7f6;
@@ -157,7 +159,7 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 760px;
+      max-width: 560px;
       max-height: 92vh;
       overflow-y: auto;
       background: #fff;
@@ -165,69 +167,103 @@
       padding: 18px;
       border: 1px solid var(--border);
     }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
+
+    /* Kartu Gabungan 1 Halaman (Depan + Belakang Menyatu) */
+    .card-sheet {
       margin-top: 14px;
+      border: 2px solid #0f766e;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
     }
     .id-card {
-      border: 1.5px solid #0f766e;
-      border-radius: 14px;
-      padding: 14px;
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 42%);
+      padding: 16px;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 48%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 195px;
+      min-height: 225px;
     }
     .id-card.back {
-      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%);
-      border-color: #475569;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 48%);
+    }
+    .card-divider {
+      border-top: 2px dashed #94a3b8;
+      position: relative;
+      text-align: center;
+      height: 0;
+    }
+    .card-divider span {
+      position: relative;
+      top: -9px;
+      background: #fff;
+      color: #64748b;
+      font-size: 0.7rem;
+      padding: 0 8px;
+      letter-spacing: 0.04em;
     }
     .card-top { display: flex; gap: 10px; align-items: center; }
     .card-logo {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--border);
       background: #fff;
     }
-    .card-title { font-weight: 700; font-size: 0.92rem; color: #0f766e; }
-    .card-sub { font-size: 0.78rem; color: var(--muted); }
+    .card-title { font-weight: 700; font-size: 0.94rem; color: #0f766e; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
     .barcode-box {
       text-align: center;
       margin-top: 10px;
-      padding: 6px;
+      padding: 8px;
       background: #fff;
       border: 1px dashed var(--border);
       border-radius: 10px;
     }
     .barcode-box svg { max-width: 100%; height: auto; }
     .back-list {
-      margin: 8px 0 0;
-      padding-left: 16px;
-      font-size: 0.82rem;
-      line-height: 1.5;
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.65;
       color: var(--ink);
     }
 
-    /* Area Cetak Massal */
+    /* Area Cetak & Render PDF */
     #printArea { display: none; }
+    #pdfStaging {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 560px;
+      background: #ffffff;
+      padding: 12px;
+      z-index: -1;
+    }
     @media print {
       body { background: #fff; padding: 0; }
-      .wrap, .modal { display: none !important; }
+      .wrap, .modal, #pdfStaging { display: none !important; }
       #printArea {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        padding: 10px;
+        display: block;
+        padding: 8px;
       }
-      .print-pair {
-        page-break-inside: avoid;
-        display: grid;
-        gap: 6px;
+      .print-page {
+        page-break-after: always;
+        break-after: page;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 95vh;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page .card-sheet {
+        width: 100%;
+        max-width: 540px;
+        margin-top: 0;
       }
     }
   </style>
@@ -262,7 +298,8 @@
           <option value="ABSENSI SHARY">ABSENSI SHARY</option>
         </select>
         <button id="btnCopyLink" class="ghost" type="button">Salin Link Izin</button>
-        <button id="btnPrintAll" class="sec" type="button">Cetak Semua Kartu Kelas</button>
+        <button id="btnPrintAll" class="sec" type="button">Cetak Semua Kartu</button>
+        <button id="btnPdfAll" type="button">Download PDF Kelas</button>
         <button id="btnRefresh" class="ghost" type="button">Refresh</button>
       </div>
 
@@ -334,28 +371,29 @@
     </div>
   </div>
 
-  <!-- Modal Kartu Barcode Tampak Depan & Belakang -->
+  <!-- Modal Kartu Barcode Gabungan 1 Halaman (Depan + Belakang Menyatu) -->
   <div id="barcodeModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row-between">
-        <h2>Kartu Barcode Santri (Depan & Belakang)</h2>
+        <h2>Kartu Santri 1 Halaman (Depan & Belakang)</h2>
         <div class="aksi-group">
-          <button id="btnPrintSingle" class="sm" type="button">Cetak / PDF</button>
+          <button id="btnPdfSingle" class="sm" type="button">Download PDF</button>
+          <button id="btnPrintSingle" class="sec sm" type="button">Cetak</button>
           <button id="btnCloseModal" class="ghost sm" type="button">Tutup</button>
         </div>
       </div>
 
-      <div class="cards-grid">
+      <div id="singleCardSheet" class="card-sheet">
         <div class="id-card">
           <div class="card-top">
-            <img id="cardLogoFront" class="card-logo" alt="Logo TPQ" />
+            <img id="cardLogoFront" class="card-logo" alt="Logo TPQ" crossorigin="anonymous" />
             <div>
               <div class="card-title">TPQ DIINUL KARIIM</div>
               <div id="cardFrontKelas" class="card-sub">Kelas</div>
             </div>
           </div>
           <div style="margin-top:10px;">
-            <div id="cardFrontNama" style="font-weight:700;font-size:1rem;">-</div>
+            <div id="cardFrontNama" style="font-weight:700;font-size:1.05rem;">-</div>
             <div id="cardFrontId" class="card-sub">ID: -</div>
           </div>
           <div class="barcode-box">
@@ -363,11 +401,13 @@
           </div>
         </div>
 
+        <div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div>
+
         <div class="id-card back">
           <div class="card-top">
-            <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" />
+            <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" crossorigin="anonymous" />
             <div>
-              <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI</div>
+              <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI (BELAKANG)</div>
               <div class="card-sub">Informasi Wali & Panduan</div>
             </div>
           </div>
@@ -384,6 +424,7 @@
   </div>
 
   <div id="printArea"></div>
+  <div id="pdfStaging"></div>
 
   <script>
     const DEFAULT_EXEC =
@@ -406,6 +447,7 @@
     const btnRefresh = document.getElementById("btnRefresh");
     const btnCopyLink = document.getElementById("btnCopyLink");
     const btnPrintAll = document.getElementById("btnPrintAll");
+    const btnPdfAll = document.getElementById("btnPdfAll");
     const btnStartCam = document.getElementById("btnStartCam");
     const btnSwitchCam = document.getElementById("btnSwitchCam");
     const btnStopCam = document.getElementById("btnStopCam");
@@ -417,7 +459,10 @@
     const barcodeModal = document.getElementById("barcodeModal");
     const btnCloseModal = document.getElementById("btnCloseModal");
     const btnPrintSingle = document.getElementById("btnPrintSingle");
+    const btnPdfSingle = document.getElementById("btnPdfSingle");
+    const singleCardSheet = document.getElementById("singleCardSheet");
     const printArea = document.getElementById("printArea");
+    const pdfStaging = document.getElementById("pdfStaging");
 
     let html5Qr = null;
     let cameras = [];
@@ -427,6 +472,7 @@
     let pembinaMap = {};
     let santriList = [];
     let currentLogoSrc = FALLBACK_LOGO;
+    let activeModalSantri = null;
 
     function getExecUrl() {
       return (apiUrlEl.value || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
@@ -446,6 +492,12 @@
       const div = document.createElement("div");
       div.textContent = str == null ? "" : String(str);
       return div.innerHTML;
+    }
+
+    function sanitizeFilename(str) {
+      return String(str || "kartu")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "kartu";
     }
 
     function formatWaDigits(raw) {
@@ -593,10 +645,13 @@
     }
 
     function bukaKartuBarcode(st, activeSheet) {
+      activeModalSantri = st;
       const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
       const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
       const waClean = formatWaDigits(st.noWa) || "-";
 
+      document.getElementById("cardLogoFront").src = currentLogoSrc;
+      document.getElementById("cardLogoBack").src = currentLogoSrc;
       document.getElementById("cardFrontKelas").textContent = activeSheet;
       document.getElementById("cardFrontNama").textContent = st.nama || "-";
       document.getElementById("cardFrontId").textContent = `ID: ${st.idPendek || "-"}`;
@@ -617,6 +672,50 @@
       barcodeModal.classList.remove("hidden");
     }
 
+    function buildCombinedCardHtml(st, activeSheet, pembina, idSuffix) {
+      const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
+      const waClean = formatWaDigits(st.noWa) || "-";
+      return `
+        <div class="card-sheet">
+          <div class="id-card">
+            <div class="card-top">
+              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" crossorigin="anonymous" />
+              <div>
+                <div class="card-title">TPQ DIINUL KARIIM</div>
+                <div class="card-sub">${escapeHtml(activeSheet)}</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <div style="font-weight:700;font-size:1.05rem;">${escapeHtml(st.nama)}</div>
+              <div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div>
+            </div>
+            <div class="barcode-box">
+              <svg class="bc-target" data-code="${escapeHtml(kode || "TPQ")}" id="${idSuffix}"></svg>
+            </div>
+          </div>
+
+          <div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div>
+
+          <div class="id-card back">
+            <div class="card-top">
+              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" crossorigin="anonymous" />
+              <div>
+                <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI (BELAKANG)</div>
+                <div class="card-sub">Informasi Wali & Panduan</div>
+              </div>
+            </div>
+            <ul class="back-list">
+              <li><strong>Nama:</strong> ${escapeHtml(st.nama)}</li>
+              <li><strong>Pembina:</strong> ${escapeHtml(pembina)}</li>
+              <li><strong>No. WA Wali:</strong> ${escapeHtml(waClean)}</li>
+              <li><strong>Kode Scan:</strong> ${escapeHtml(kode || "-")}</li>
+              <li>Jika berhalangan hadir, hubungi pembina atau gunakan Link Izin.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
     function cetakSemuaKartuKelas() {
       if (!santriList.length) {
         showMsg(statusMsg, "Tidak ada data santri untuk dicetak.", true);
@@ -626,52 +725,119 @@
       const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
 
       printArea.innerHTML = santriList
-        .map((st, i) => {
-          const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
-          const waClean = formatWaDigits(st.noWa) || "-";
-          return `
-            <div class="print-pair">
-              <div class="id-card">
-                <div class="card-top">
-                  <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
-                  <div>
-                    <div class="card-title">TPQ DIINUL KARIIM</div>
-                    <div class="card-sub">${escapeHtml(activeSheet)}</div>
-                  </div>
-                </div>
-                <div style="margin-top:8px;">
-                  <div style="font-weight:700;">${escapeHtml(st.nama)}</div>
-                  <div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div>
-                </div>
-                <div class="barcode-box">
-                  <svg class="print-barcode" data-code="${escapeHtml(kode || "TPQ")}" id="pbc_${i}"></svg>
-                </div>
-              </div>
-              <div class="id-card back">
-                <div class="card-title" style="color:#334155;">TAMPAK BELAKANG</div>
-                <ul class="back-list">
-                  <li><strong>Nama:</strong> ${escapeHtml(st.nama)}</li>
-                  <li><strong>Pembina:</strong> ${escapeHtml(pembina)}</li>
-                  <li><strong>No. WA Wali:</strong> ${escapeHtml(waClean)}</li>
-                  <li><strong>Kode Scan:</strong> ${escapeHtml(kode || "-")}</li>
-                </ul>
-              </div>
-            </div>
-          `;
-        })
+        .map((st, i) => `<div class="print-page">${buildCombinedCardHtml(st, activeSheet, pembina, `pbc_${i}`)}</div>`)
         .join("");
 
-      printArea.querySelectorAll("svg.print-barcode").forEach((svg) => {
+      printArea.querySelectorAll("svg.bc-target").forEach((svg) => {
         JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
           format: "CODE128",
           displayValue: true,
-          fontSize: 12,
-          height: 44,
-          margin: 2
+          fontSize: 13,
+          height: 50,
+          margin: 4
         });
       });
 
       window.print();
+    }
+
+    function addElementFittedToPdfPage(pdf, canvas, margin = 12) {
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+
+      let drawW = maxW;
+      let drawH = (canvas.height * drawW) / canvas.width;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = (canvas.width * drawH) / canvas.height;
+      }
+
+      const x = (pageW - drawW) / 2;
+      const y = (pageH - drawH) / 2;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, y, drawW, drawH);
+    }
+
+    async function downloadPdfSingle() {
+      if (!activeModalSantri) return;
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF || typeof html2canvas !== "function") {
+        showMsg(statusMsg, "Library PDF belum termuat. Coba refresh halaman.", true);
+        return;
+      }
+
+      try {
+        btnPdfSingle.disabled = true;
+        showMsg(statusMsg, "Menyiapkan PDF kartu depan & belakang (1 halaman)...");
+        const canvas = await html2canvas(singleCardSheet, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff"
+        });
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        addElementFittedToPdfPage(pdf, canvas, 12);
+
+        const filename = `Kartu_1Hal_${sanitizeFilename(activeModalSantri.nama)}.pdf`;
+        pdf.save(filename);
+        showMsg(statusMsg, `PDF berhasil diunduh: ${filename}`);
+      } catch (err) {
+        showMsg(statusMsg, `Gagal membuat PDF: ${err.message}`, true);
+      } finally {
+        btnPdfSingle.disabled = false;
+      }
+    }
+
+    async function downloadPdfKelas() {
+      if (!santriList.length) {
+        showMsg(statusMsg, "Tidak ada data santri untuk diunduh.", true);
+        return;
+      }
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF || typeof html2canvas !== "function") {
+        showMsg(statusMsg, "Library PDF belum termuat. Coba refresh halaman.", true);
+        return;
+      }
+
+      try {
+        btnPdfAll.disabled = true;
+        const activeSheet = sheetSelect.value;
+        const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+        for (let i = 0; i < santriList.length; i++) {
+          if (i > 0) pdf.addPage();
+          showMsg(statusMsg, `Membuat PDF 1 halaman/santri (${i + 1}/${santriList.length})...`);
+
+          pdfStaging.innerHTML = buildCombinedCardHtml(santriList[i], activeSheet, pembina, `pdf_bc_${i}`);
+          const svg = pdfStaging.querySelector("svg.bc-target");
+          JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
+            format: "CODE128",
+            displayValue: true,
+            fontSize: 13,
+            height: 50,
+            margin: 4
+          });
+
+          const sheetEl = pdfStaging.firstElementChild;
+          const canvas = await html2canvas(sheetEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+          });
+          addElementFittedToPdfPage(pdf, canvas, 12);
+        }
+
+        pdfStaging.innerHTML = "";
+        const filename = `Kartu_1Hal_${sanitizeFilename(activeSheet)}.pdf`;
+        pdf.save(filename);
+        showMsg(statusMsg, `PDF seluruh kartu kelas berhasil diunduh: ${filename}`);
+      } catch (err) {
+        pdfStaging.innerHTML = "";
+        showMsg(statusMsg, `Gagal membuat PDF kelas: ${err.message}`, true);
+      } finally {
+        btnPdfAll.disabled = false;
+      }
     }
 
     async function submitAbsensi(codeOrName, status = "Hadir") {
@@ -765,6 +931,8 @@
     sheetSelect.addEventListener("change", () => loadInitData(sheetSelect.value));
     searchSantri.addEventListener("input", renderTabelSantri);
     btnPrintAll.addEventListener("click", cetakSemuaKartuKelas);
+    btnPdfAll.addEventListener("click", downloadPdfKelas);
+    btnPdfSingle.addEventListener("click", downloadPdfSingle);
     btnPrintSingle.addEventListener("click", () => window.print());
     btnCloseModal.addEventListener("click", () => barcodeModal.classList.add("hidden"));
     barcodeModal.addEventListener("click", (e) => {

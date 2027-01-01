@@ -376,7 +376,7 @@
     <div class="card">
       <div class="row-between">
         <div>
-          <h2>4. Daftar Santri, Status & Rekap Kehadiran</h2>
+          <h2>4. Daftar Santri, Status &amp; Rekap Kehadiran</h2>
           <p id="santriCountInfo" class="sub" style="margin-top:2px;">Memuat...</p>
         </div>
         <div class="row" style="margin-top:0;">
@@ -415,7 +415,7 @@
   <div id="barcodeModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row-between">
-        <h2>Kartu Santri 1 Halaman (Depan & Belakang)</h2>
+        <h2>Kartu Santri 1 Halaman (Depan &amp; Belakang)</h2>
         <div class="aksi-group">
           <button id="btnPdfSingle" class="sm" type="button">Download PDF</button>
           <button id="btnPrintSingle" class="sec sm" type="button">Cetak</button>
@@ -712,9 +712,7 @@
     async function ubahStatusSantri(st) {
       const aktifSekarang = isSantriAktif(st);
       const statusBaru = aktifSekarang ? "Nonaktif" : "Aktif";
-      const konfirmasi = confirm(
-        `Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`
-      );
+      const konfirmasi = confirm(`Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`);
       if (!konfirmasi) return;
 
       try {

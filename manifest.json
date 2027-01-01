@@ -1,0 +1,16 @@
+{
+  "name": "Absensi TPQ Diinul Kariim",
+  "short_name": "Absensi TPQ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "https://drive.google.com/thumbnail?id=1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA&sz=w512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

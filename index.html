@@ -506,6 +506,7 @@
     let santriList = [];
     let currentLogoSrc = FALLBACK_LOGO;
     let activeModalSantri = null;
+    let detectedAbsenAction = localStorage.getItem("TPQ_ABSEN_ACTION") || "";
 
     // Kunci keras anti-double-scan
     let scanSessionActive = false;
@@ -759,26 +760,56 @@
       isSavingAbsensi = true;
       btnSave.disabled = true;
 
-      try {
-        const res = await fetch(getExecUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "absen",
-            namaSheet: sheetSelect.value,
-            kode,
-            status,
-            sumber
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
+      const baseActions = [
+        "catatAbsensi",
+        "simpanAbsensi",
+        "absensi",
+        "recordAttendance",
+        "inputAbsensi",
+        "tambahAbsensi",
+        "absen"
+      ];
+      const candidateActions = detectedAbsenAction
+        ? [detectedAbsenAction, ...baseActions.filter((a) => a !== detectedAbsenAction)]
+        : baseActions;
 
-        showMsg(statusMsg, data.pesan || `Absensi ${kode} (${status}) tercatat.`);
-        renderWaAction(data);
-        await loadInitData(sheetSelect.value);
-        return data;
+      try {
+        let lastData = null;
+
+        for (const act of candidateActions) {
+          const res = await fetch(getExecUrl(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: act,
+              namaSheet: sheetSelect.value,
+              kode,
+              barcode: kode,
+              idSantri: kode,
+              status,
+              sumber
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          lastData = data;
+
+          if (data && data.sukses) {
+            detectedAbsenAction = act;
+            localStorage.setItem("TPQ_ABSEN_ACTION", act);
+            showMsg(statusMsg, data.pesan || `Absensi ${kode} (${status}) tercatat.`);
+            renderWaAction(data);
+            await loadInitData(sheetSelect.value);
+            return data;
+          }
+
+          const msg = String((data && data.pesan) || "");
+          if (!/action tidak dikenal/i.test(msg)) {
+            throw new Error(msg || "Gagal menyimpan absensi.");
+          }
+        }
+
+        throw new Error((lastData && lastData.pesan) || "Action tidak dikenal di Apps Script.");
       } catch (err) {
         showMsg(statusMsg, `Gagal simpan absensi: ${err.message}`, true);
         return { sukses: false, pesan: err.message };
@@ -1048,7 +1079,6 @@
       const code = String(decodedText || "").trim();
       if (!code) return;
 
-      // Blokir total frame berikutnya selama 1x scan sedang diproses
       if (isScanLocked || isSavingAbsensi) return;
       if (sumber === "kamera" && !scanSessionActive) return;
 

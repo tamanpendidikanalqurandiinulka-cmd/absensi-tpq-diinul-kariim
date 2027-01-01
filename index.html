@@ -299,7 +299,7 @@
         <img
           id="logoImg"
           class="logo"
-          src="https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA=s512"
+          src="https://drive.google.com/thumbnail?id=1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA&sz=w512"
           alt="Logo TPQ"
         />
         <div>
@@ -426,7 +426,7 @@
       <div id="singleCardSheet" class="card-sheet">
         <div class="id-card">
           <div class="card-top">
-            <img id="cardLogoFront" class="card-logo" alt="Logo TPQ" crossorigin="anonymous" />
+            <img id="cardLogoFront" class="card-logo" alt="Logo TPQ" />
             <div>
               <div class="card-title">TPQ DIINUL KARIIM</div>
               <div id="cardFrontKelas" class="card-sub">Kelas</div>
@@ -445,7 +445,7 @@
 
         <div class="id-card back">
           <div class="card-top">
-            <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" crossorigin="anonymous" />
+            <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" />
             <div>
               <div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div>
               <div class="card-sub">Panduan Santri</div>
@@ -469,7 +469,7 @@
     const DEFAULT_EXEC =
       "https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec";
     const FALLBACK_LOGO =
-      "https://lh3.googleusercontent.com/d/1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA=s512";
+      "https://drive.google.com/thumbnail?id=1f1Dqi8M4yW5Lw5q5JYmtk1BzPwaSrYOA&sz=w512";
 
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
@@ -519,7 +519,8 @@
     const scanQueue = [];
 
     function getExecUrl() {
-      return (apiUrlEl.value || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
+      const saved = localStorage.getItem("TPQ_EXEC_URL") || "";
+      return (apiUrlEl.value || saved || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
     }
 
     function showMsg(el, text, isErr = false) {
@@ -576,6 +577,7 @@
 
     async function loadInitData(preferredSheet = "") {
       const baseUrl = getExecUrl();
+      localStorage.setItem("TPQ_EXEC_URL", baseUrl);
       const targetSheet = preferredSheet || sheetSelect.value || "";
       const url = `${baseUrl}?api=init${targetSheet ? `&sheet=${encodeURIComponent(targetSheet)}` : ""}`;
 
@@ -587,7 +589,10 @@
 
         if (!data.sukses) throw new Error(data.pesan || "Respon server tidak valid.");
 
-        currentLogoSrc = data.logoDataUrl || FALLBACK_LOGO;
+        currentLogoSrc =
+          data.logoDataUrl && String(data.logoDataUrl).startsWith("data:image/")
+            ? data.logoDataUrl
+            : FALLBACK_LOGO;
         logoImg.src = currentLogoSrc;
         document.getElementById("cardLogoFront").src = currentLogoSrc;
         document.getElementById("cardLogoBack").src = currentLogoSrc;
@@ -786,7 +791,7 @@
         <div class="card-sheet">
           <div class="id-card">
             <div class="card-top">
-              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" crossorigin="anonymous" />
+              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
               <div>
                 <div class="card-title">TPQ DIINUL KARIIM</div>
                 <div class="card-sub">${escapeHtml(activeSheet)}</div>
@@ -805,7 +810,7 @@
 
           <div class="id-card back">
             <div class="card-top">
-              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" crossorigin="anonymous" />
+              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
               <div>
                 <div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div>
                 <div class="card-sub">Panduan Santri</div>
@@ -1177,6 +1182,8 @@
     });
 
     const params = new URLSearchParams(window.location.search);
+    const savedUrl = localStorage.getItem("TPQ_EXEC_URL");
+    if (savedUrl) apiUrlEl.value = savedUrl;
     loadInitData(params.get("sheet") || "");
   </script>
 </body>

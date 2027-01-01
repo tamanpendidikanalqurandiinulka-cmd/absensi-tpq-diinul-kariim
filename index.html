@@ -170,7 +170,6 @@
       font-weight: 600;
     }
 
-    /* Modal Kartu Barcode */
     .modal {
       position: fixed;
       inset: 0;
@@ -192,7 +191,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Kartu Gabungan 1 Halaman (Depan + Belakang Menyatu) */
     .card-sheet {
       margin-top: 14px;
       border: 2px solid #0f766e;
@@ -240,7 +238,7 @@
     .barcode-box {
       text-align: center;
       margin-top: 10px;
-      padding: 8px;
+      padding: 12px 18px;
       background: #fff;
       border: 1px dashed var(--border);
       border-radius: 10px;
@@ -254,7 +252,6 @@
       color: var(--ink);
     }
 
-    /* Area Cetak & Render PDF */
     #printArea { display: none; }
     #pdfStaging {
       position: fixed;
@@ -268,10 +265,7 @@
     @media print {
       body { background: #fff; padding: 0; }
       .wrap, .modal, #pdfStaging { display: none !important; }
-      #printArea {
-        display: block;
-        padding: 8px;
-      }
+      #printArea { display: block; padding: 8px; }
       .print-page {
         page-break-after: always;
         break-after: page;
@@ -411,7 +405,6 @@
     </div>
   </div>
 
-  <!-- Modal Kartu Barcode Gabungan 1 Halaman (Depan + Belakang Menyatu) -->
   <div id="barcodeModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row-between">
@@ -575,6 +568,19 @@
       } catch (_) {}
     }
 
+    async function waitImagesReady(container) {
+      const imgs = Array.from(container.querySelectorAll("img"));
+      await Promise.all(
+        imgs.map((img) => {
+          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+          return new Promise((resolve) => {
+            img.addEventListener("load", resolve, { once: true });
+            img.addEventListener("error", resolve, { once: true });
+          });
+        })
+      );
+    }
+
     async function loadInitData(preferredSheet = "") {
       const baseUrl = getExecUrl();
       localStorage.setItem("TPQ_EXEC_URL", baseUrl);
@@ -717,8 +723,7 @@
     async function ubahStatusSantri(st) {
       const aktifSekarang = isSantriAktif(st);
       const statusBaru = aktifSekarang ? "Nonaktif" : "Aktif";
-      const konfirmasi = confirm(`Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`);
-      if (!konfirmasi) return;
+      if (!confirm(`Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`)) return;
 
       try {
         const res = await fetch(getExecUrl(), {
@@ -831,7 +836,7 @@
       return santriList.filter(isSantriAktif);
     }
 
-    function cetakSemuaKartuKelas() {
+    async function cetakSemuaKartuKelas() {
       const targetList = getActiveSantriForPrint();
       if (!targetList.length) {
         showMsg(statusMsg, "Tidak ada santri aktif untuk dicetak.", true);
@@ -854,6 +859,7 @@
         });
       });
 
+      await waitImagesReady(printArea);
       window.print();
     }
 
@@ -886,11 +892,7 @@
       try {
         btnPdfSingle.disabled = true;
         showMsg(statusMsg, "Menyiapkan PDF kartu depan & belakang (1 halaman)...");
-        const canvas = await html2canvas(singleCardSheet, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff"
-        });
+        const canvas = await html2canvas(singleCardSheet, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         addElementFittedToPdfPage(pdf, canvas, 12);
 
@@ -936,8 +938,7 @@
             margin: 4
           });
 
-          const sheetEl = pdfStaging.firstElementChild;
-          const canvas = await html2canvas(sheetEl, {
+          const canvas = await html2canvas(pdfStaging.firstElementChild, {
             scale: 2,
             useCORS: true,
             backgroundColor: "#ffffff"
@@ -958,13 +959,19 @@
     }
 
     function findSantriByQuery(clean) {
-      const low = clean.toLowerCase();
-      return santriList.find(
-        (st) =>
-          String(st.barcode || "").trim().toLowerCase() === low ||
-          String(st.idPendek || "").trim().toLowerCase() === low ||
-          String(st.nama || "").trim().toLowerCase() === low
-      );
+      const low = clean.trim().toLowerCase().replace(/\s+/g, "");
+      const dig = clean.replace(/\D/g, "");
+      return santriList.find((st) => {
+        const bc = String(st.barcode || "").trim().toLowerCase().replace(/\s+/g, "");
+        const id = String(st.idPendek || "").trim().toLowerCase().replace(/\s+/g, "");
+        const nm = String(st.nama || "").trim().toLowerCase();
+        return (
+          (bc && bc === low) ||
+          (id && id === low) ||
+          (nm && nm === clean.trim().toLowerCase()) ||
+          (dig.length >= 6 && (bc.replace(/\D/g, "") === dig || id.replace(/\D/g, "") === dig))
+        );
+      });
     }
 
     async function sendAbsensiRequest(codeOrName, status = "Hadir", fromCamera = false) {
@@ -992,8 +999,7 @@
       const data = await res.json();
       if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
 
-      const infoText = data.pesan || `Absensi "${clean}" (${status}) tersimpan.`;
-      showMsg(statusMsg, infoText);
+      showMsg(statusMsg, data.pesan || `Absensi "${clean}" (${status}) tersimpan.`);
       if (fromCamera) {
         showMsg(camMsg, `Terbaca & tercatat: ${clean} (${status})`, false);
         playScanFeedback();
@@ -1015,7 +1021,7 @@
       const item = scanQueue.shift();
       try {
         await sendAbsensiRequest(item.code, item.status, true);
-        loadInitData(sheetSelect.value);
+        await loadInitData(sheetSelect.value);
       } catch (err) {
         showMsg(statusMsg, `Gagal menyimpan: ${err.message}`, true);
         showMsg(camMsg, `Gagal: ${err.message}`, true);
@@ -1065,8 +1071,9 @@
         if (backIdx >= 0 && currentCamIdx === 0) currentCamIdx = backIdx;
 
         const config = {
-          fps: 12,
-          qrbox: { width: 260, height: 150 }
+          fps: 15,
+          qrbox: { width: 320, height: 120 },
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
         };
         if (window.Html5QrcodeSupportedFormats) {
           config.formatsToSupport = [

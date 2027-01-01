@@ -447,17 +447,16 @@
           <div class="card-top">
             <img id="cardLogoBack" class="card-logo" alt="Logo TPQ" crossorigin="anonymous" />
             <div>
-              <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI (BELAKANG)</div>
-              <div class="card-sub">Informasi Wali & Panduan</div>
+              <div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div>
+              <div class="card-sub">Panduan Santri</div>
             </div>
           </div>
-          <ul class="back-list">
-            <li><strong>Nama:</strong> <span id="cardBackNama">-</span></li>
-            <li><strong>Pembina:</strong> <span id="cardBackPembina">-</span></li>
-            <li><strong>No. WA Wali:</strong> <span id="cardBackWa">-</span></li>
-            <li><strong>Kode Scan:</strong> <span id="cardBackKode">-</span></li>
-            <li>Jika berhalangan hadir, hubungi pembina atau gunakan Link Izin.</li>
-          </ul>
+          <ol class="back-list">
+            <li>Hadir tepat waktu dan membawa kartu barcode saat mengaji.</li>
+            <li>Berpakaian rapi, sopan, dan menutup aurat.</li>
+            <li>Menjaga adab, kebersihan, dan ketenangan di ruang belajar.</li>
+            <li>Jika berhalangan hadir, sampaikan izin/sakit kepada pembina atau lewat Link Izin.</li>
+          </ol>
         </div>
       </div>
     </div>
@@ -765,19 +764,12 @@
     function bukaKartuBarcode(st, activeSheet) {
       activeModalSantri = st;
       const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
-      const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
-      const waClean = formatWaDigits(st.noWa) || "-";
 
       document.getElementById("cardLogoFront").src = currentLogoSrc;
       document.getElementById("cardLogoBack").src = currentLogoSrc;
       document.getElementById("cardFrontKelas").textContent = activeSheet;
       document.getElementById("cardFrontNama").textContent = st.nama || "-";
       document.getElementById("cardFrontId").textContent = `ID: ${st.idPendek || "-"}`;
-
-      document.getElementById("cardBackNama").textContent = st.nama || "-";
-      document.getElementById("cardBackPembina").textContent = pembina;
-      document.getElementById("cardBackWa").textContent = waClean;
-      document.getElementById("cardBackKode").textContent = kode || "-";
 
       JsBarcode("#barcodeSvg", kode || "TPQ", {
         format: "CODE128",
@@ -790,9 +782,8 @@
       barcodeModal.classList.remove("hidden");
     }
 
-    function buildCombinedCardHtml(st, activeSheet, pembina, idSuffix) {
+    function buildCombinedCardHtml(st, activeSheet, _pembina, idSuffix) {
       const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
-      const waClean = formatWaDigits(st.noWa) || "-";
       return `
         <div class="card-sheet">
           <div class="id-card">
@@ -818,17 +809,16 @@
             <div class="card-top">
               <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" crossorigin="anonymous" />
               <div>
-                <div class="card-title" style="color:#334155;">KARTU IDENTITAS SANTRI (BELAKANG)</div>
-                <div class="card-sub">Informasi Wali & Panduan</div>
+                <div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div>
+                <div class="card-sub">Panduan Santri</div>
               </div>
             </div>
-            <ul class="back-list">
-              <li><strong>Nama:</strong> ${escapeHtml(st.nama)}</li>
-              <li><strong>Pembina:</strong> ${escapeHtml(pembina)}</li>
-              <li><strong>No. WA Wali:</strong> ${escapeHtml(waClean)}</li>
-              <li><strong>Kode Scan:</strong> ${escapeHtml(kode || "-")}</li>
-              <li>Jika berhalangan hadir, hubungi pembina atau gunakan Link Izin.</li>
-            </ul>
+            <ol class="back-list">
+              <li>Hadir tepat waktu dan membawa kartu barcode saat mengaji.</li>
+              <li>Berpakaian rapi, sopan, dan menutup aurat.</li>
+              <li>Menjaga adab, kebersihan, dan ketenangan di ruang belajar.</li>
+              <li>Jika berhalangan hadir, sampaikan izin/sakit kepada pembina atau lewat Link Izin.</li>
+            </ol>
           </div>
         </div>
       `;

@@ -17,6 +17,7 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --sec: #475569;
+      --warn: #b45309;
       --border: #dbe3e1;
       --danger-bg: #fee2e2;
       --danger-ink: #991b1b;
@@ -32,7 +33,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
@@ -96,6 +97,7 @@
     }
     button:hover { background: var(--primary-dark); }
     button.sec { background: var(--sec); }
+    button.warn { background: var(--warn); }
     button.ghost { background: #e2e8f0; color: #0f172a; }
     button.sm { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -143,6 +145,19 @@
       white-space: nowrap;
     }
     th { background: #f8fafc; }
+    tr.row-nonaktif {
+      background: #f8fafc;
+      color: #64748b;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge.aktif { background: #dcfce7; color: #166534; }
+    .badge.nonaktif { background: #fee2e2; color: #991b1b; }
     .aksi-group { display: flex; gap: 6px; align-items: center; }
     .wa-link {
       display: inline-block;
@@ -307,7 +322,7 @@
           <option value="ABSENSI SHARY">ABSENSI SHARY</option>
         </select>
         <button id="btnCopyLink" class="ghost" type="button">Salin Link Izin</button>
-        <button id="btnPrintAll" class="sec" type="button">Cetak Semua Kartu</button>
+        <button id="btnPrintAll" class="sec" type="button">Cetak Kartu Aktif</button>
         <button id="btnPdfAll" type="button">Download PDF Kelas</button>
         <button id="btnRefresh" class="ghost" type="button">Refresh</button>
       </div>
@@ -346,7 +361,7 @@
       <div class="row">
         <input id="manualCode" type="text" placeholder="Scan USB / ketik ID atau Nama Santri" />
         <select id="santriSelect">
-          <option value="">-- Atau Pilih Nama Santri --</option>
+          <option value="">-- Atau Pilih Nama Santri Aktif --</option>
         </select>
         <select id="statusSelect">
           <option value="Hadir">Hadir</option>
@@ -360,8 +375,17 @@
 
     <div class="card">
       <div class="row-between">
-        <h2>4. Daftar Santri, Barcode & Rekap Kehadiran</h2>
-        <input id="searchSantri" type="text" placeholder="Cari nama / ID santri..." style="max-width:240px;" />
+        <div>
+          <h2>4. Daftar Santri, Status & Rekap Kehadiran</h2>
+          <p id="santriCountInfo" class="sub" style="margin-top:2px;">Memuat...</p>
+        </div>
+        <div class="row" style="margin-top:0;">
+          <label class="check-label">
+            <input id="hideNonaktifCheck" type="checkbox" checked />
+            <span>Sembunyikan Nonaktif</span>
+          </label>
+          <input id="searchSantri" type="text" placeholder="Cari nama / ID santri..." style="max-width:220px;" />
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -370,6 +394,7 @@
               <th>No</th>
               <th>ID</th>
               <th>Nama Santri</th>
+              <th>Status</th>
               <th>No. WA</th>
               <th>H</th>
               <th>I</th>
@@ -379,7 +404,7 @@
             </tr>
           </thead>
           <tbody id="santriBody">
-            <tr><td colspan="9">Memuat daftar santri...</td></tr>
+            <tr><td colspan="10">Memuat daftar santri...</td></tr>
           </tbody>
         </table>
       </div>
@@ -451,6 +476,8 @@
     const sheetSelect = document.getElementById("sheetSelect");
     const santriSelect = document.getElementById("santriSelect");
     const searchSantri = document.getElementById("searchSantri");
+    const hideNonaktifCheck = document.getElementById("hideNonaktifCheck");
+    const santriCountInfo = document.getElementById("santriCountInfo");
     const pembinaInfo = document.getElementById("pembinaInfo");
     const logoImg = document.getElementById("logoImg");
     const statusMsg = document.getElementById("statusMsg");
@@ -525,6 +552,11 @@
       return d;
     }
 
+    function isSantriAktif(st) {
+      const raw = String(st && (st.statusAktif ?? st.aktif ?? st.statusSantri ?? "Aktif")).trim().toLowerCase();
+      return raw !== "nonaktif" && raw !== "tidak aktif" && raw !== "false" && raw !== "0";
+    }
+
     function playScanFeedback() {
       try {
         if (navigator.vibrate) navigator.vibrate(80);
@@ -577,9 +609,11 @@
           : `Kelas: ${activeSheet}`;
 
         santriList = Array.isArray(data.santri) ? data.santri : [];
+        const aktifList = santriList.filter(isSantriAktif);
+
         santriSelect.innerHTML =
-          '<option value="">-- Atau Pilih Nama Santri --</option>' +
-          santriList
+          '<option value="">-- Atau Pilih Nama Santri Aktif --</option>' +
+          aktifList
             .map((st) => {
               const kodeVal = st.barcode || st.idPendek || st.nama;
               const label = st.idPendek ? `${st.idPendek} - ${st.nama}` : st.nama;
@@ -596,22 +630,31 @@
 
     function renderTabelSantri() {
       const activeSheet = sheetSelect.value;
+      const hideNonaktif = hideNonaktifCheck.checked;
       const q = (searchSantri.value || "").trim().toLowerCase();
-      const filtered = q
-        ? santriList.filter((st) =>
-            String(st.nama || "").toLowerCase().includes(q) ||
-            String(st.idPendek || "").toLowerCase().includes(q) ||
-            String(st.noWa || "").toLowerCase().includes(q)
-          )
-        : santriList;
+
+      const totalAktif = santriList.filter(isSantriAktif).length;
+      const totalNonaktif = santriList.length - totalAktif;
+      santriCountInfo.textContent = `Aktif: ${totalAktif} santri | Nonaktif: ${totalNonaktif} santri`;
+
+      const filtered = santriList.filter((st) => {
+        if (hideNonaktif && !isSantriAktif(st)) return false;
+        if (!q) return true;
+        return (
+          String(st.nama || "").toLowerCase().includes(q) ||
+          String(st.idPendek || "").toLowerCase().includes(q) ||
+          String(st.noWa || "").toLowerCase().includes(q)
+        );
+      });
 
       if (!filtered.length) {
-        santriBody.innerHTML = '<tr><td colspan="9">Tidak ada data santri yang cocok.</td></tr>';
+        santriBody.innerHTML = '<tr><td colspan="10">Tidak ada data santri yang cocok.</td></tr>';
         return;
       }
 
       santriBody.innerHTML = filtered
         .map((st, idx) => {
+          const aktif = isSantriAktif(st);
           const waNum = formatWaDigits(st.noWa);
           const waText = encodeURIComponent(
             `Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *${st.nama}* (${activeSheet}) — Hadir: ${st.hadir}, Izin: ${st.izin}, Sakit: ${st.sakit}, Alpa: ${st.alpa}. — TPQ Diinul Kariim`
@@ -619,12 +662,19 @@
           const waBtn = waNum
             ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">WA</a>`
             : "-";
+          const statusBadge = aktif
+            ? '<span class="badge aktif">Aktif</span>'
+            : '<span class="badge nonaktif">Nonaktif</span>';
+          const toggleBtn = aktif
+            ? `<button class="warn sm" type="button" data-action="toggle-status" data-idx="${idx}">Nonaktifkan</button>`
+            : `<button class="sm" type="button" data-action="toggle-status" data-idx="${idx}">Aktifkan</button>`;
 
           return `
-            <tr>
+            <tr class="${aktif ? "" : "row-nonaktif"}">
               <td>${escapeHtml(st.no || idx + 1)}</td>
               <td>${escapeHtml(st.idPendek || "-")}</td>
               <td>${escapeHtml(st.nama || "")}</td>
+              <td>${statusBadge}</td>
               <td>${escapeHtml(waNum || "-")}</td>
               <td>${escapeHtml(st.hadir ?? 0)}</td>
               <td>${escapeHtml(st.izin ?? 0)}</td>
@@ -634,6 +684,7 @@
                 <div class="aksi-group">
                   <button class="ghost sm" type="button" data-action="edit-wa" data-idx="${idx}">Edit WA</button>
                   <button class="sec sm" type="button" data-action="barcode" data-idx="${idx}">Barcode</button>
+                  ${toggleBtn}
                   ${waBtn}
                 </div>
               </td>
@@ -647,13 +698,44 @@
           const idx = Number(btn.getAttribute("data-idx"));
           const st = filtered[idx];
           if (!st) return;
-          if (btn.getAttribute("data-action") === "edit-wa") {
+          const act = btn.getAttribute("data-action");
+          if (act === "edit-wa") {
             editNoWaSantri(st.nama, st.noWa);
+          } else if (act === "toggle-status") {
+            ubahStatusSantri(st);
           } else {
             bukaKartuBarcode(st, activeSheet);
           }
         });
       });
+    }
+
+    async function ubahStatusSantri(st) {
+      const aktifSekarang = isSantriAktif(st);
+      const statusBaru = aktifSekarang ? "Nonaktif" : "Aktif";
+      const konfirmasi = confirm(
+        `Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`
+      );
+      if (!konfirmasi) return;
+
+      try {
+        const res = await fetch(getExecUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "setStatusSantri",
+            namaSheet: sheetSelect.value,
+            namaSantri: st.nama,
+            statusSantri: statusBaru
+          })
+        });
+        const data = await res.json();
+        if (!data.sukses) throw new Error(data.pesan || "Gagal mengubah status santri.");
+        showMsg(statusMsg, data.pesan || `Status "${st.nama}" diubah menjadi ${statusBaru}.`);
+        await loadInitData(sheetSelect.value);
+      } catch (err) {
+        showMsg(statusMsg, `Gagal ubah status: ${err.message}`, true);
+      }
     }
 
     async function editNoWaSantri(namaSantri, noWaLama) {
@@ -752,15 +834,20 @@
       `;
     }
 
+    function getActiveSantriForPrint() {
+      return santriList.filter(isSantriAktif);
+    }
+
     function cetakSemuaKartuKelas() {
-      if (!santriList.length) {
-        showMsg(statusMsg, "Tidak ada data santri untuk dicetak.", true);
+      const targetList = getActiveSantriForPrint();
+      if (!targetList.length) {
+        showMsg(statusMsg, "Tidak ada santri aktif untuk dicetak.", true);
         return;
       }
       const activeSheet = sheetSelect.value;
       const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
 
-      printArea.innerHTML = santriList
+      printArea.innerHTML = targetList
         .map((st, i) => `<div class="print-page">${buildCombinedCardHtml(st, activeSheet, pembina, `pbc_${i}`)}</div>`)
         .join("");
 
@@ -825,8 +912,9 @@
     }
 
     async function downloadPdfKelas() {
-      if (!santriList.length) {
-        showMsg(statusMsg, "Tidak ada data santri untuk diunduh.", true);
+      const targetList = getActiveSantriForPrint();
+      if (!targetList.length) {
+        showMsg(statusMsg, "Tidak ada santri aktif untuk diunduh.", true);
         return;
       }
       const { jsPDF } = window.jspdf || {};
@@ -841,11 +929,11 @@
         const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-        for (let i = 0; i < santriList.length; i++) {
+        for (let i = 0; i < targetList.length; i++) {
           if (i > 0) pdf.addPage();
-          showMsg(statusMsg, `Membuat PDF 1 halaman/santri (${i + 1}/${santriList.length})...`);
+          showMsg(statusMsg, `Membuat PDF santri aktif (${i + 1}/${targetList.length})...`);
 
-          pdfStaging.innerHTML = buildCombinedCardHtml(santriList[i], activeSheet, pembina, `pdf_bc_${i}`);
+          pdfStaging.innerHTML = buildCombinedCardHtml(targetList[i], activeSheet, pembina, `pdf_bc_${i}`);
           const svg = pdfStaging.querySelector("svg.bc-target");
           JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
             format: "CODE128",
@@ -867,13 +955,23 @@
         pdfStaging.innerHTML = "";
         const filename = `Kartu_1Hal_${sanitizeFilename(activeSheet)}.pdf`;
         pdf.save(filename);
-        showMsg(statusMsg, `PDF seluruh kartu kelas berhasil diunduh: ${filename}`);
+        showMsg(statusMsg, `PDF kartu santri aktif berhasil diunduh: ${filename}`);
       } catch (err) {
         pdfStaging.innerHTML = "";
         showMsg(statusMsg, `Gagal membuat PDF kelas: ${err.message}`, true);
       } finally {
         btnPdfAll.disabled = false;
       }
+    }
+
+    function findSantriByQuery(clean) {
+      const low = clean.toLowerCase();
+      return santriList.find(
+        (st) =>
+          String(st.barcode || "").trim().toLowerCase() === low ||
+          String(st.idPendek || "").trim().toLowerCase() === low ||
+          String(st.nama || "").trim().toLowerCase() === low
+      );
     }
 
     async function sendAbsensiRequest(codeOrName, status = "Hadir", fromCamera = false) {
@@ -883,17 +981,20 @@
         return;
       }
 
-      const payload = {
-        action: "simpanAbsensi",
-        namaSheet: sheetSelect.value,
-        kode: clean,
-        status
-      };
+      const matched = findSantriByQuery(clean);
+      if (matched && !isSantriAktif(matched)) {
+        throw new Error(`Santri "${matched.nama}" berstatus Nonaktif.`);
+      }
 
       const res = await fetch(getExecUrl(), {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          action: "simpanAbsensi",
+          namaSheet: sheetSelect.value,
+          kode: clean,
+          status
+        })
       });
       const data = await res.json();
       if (!data.sukses) throw new Error(data.pesan || "Gagal menyimpan absensi.");
@@ -921,7 +1022,6 @@
       const item = scanQueue.shift();
       try {
         await sendAbsensiRequest(item.code, item.status, true);
-        // Refresh tabel di latar belakang agar kamera tidak terputus
         loadInitData(sheetSelect.value);
       } catch (err) {
         showMsg(statusMsg, `Gagal menyimpan: ${err.message}`, true);
@@ -1020,6 +1120,7 @@
     btnRefresh.addEventListener("click", () => loadInitData(sheetSelect.value));
     sheetSelect.addEventListener("change", () => loadInitData(sheetSelect.value));
     searchSantri.addEventListener("input", renderTabelSantri);
+    hideNonaktifCheck.addEventListener("change", renderTabelSantri);
     btnPrintAll.addEventListener("click", cetakSemuaKartuKelas);
     btnPdfAll.addEventListener("click", downloadPdfKelas);
     btnPdfSingle.addEventListener("click", downloadPdfSingle);

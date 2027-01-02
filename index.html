@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Absensi & Penilaian Santri TPQ Diinul Kariim</title>
+  <title>Absensi & E-Raport Santri TPQ Diinul Kariim</title>
   <link rel="icon" href="./logo-tpq-dk.ico" sizes="any" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f766e" />
@@ -168,6 +168,10 @@
       flex: 1 1 170px;
       min-width: 0;
     }
+    input[type="file"] {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
     button {
       cursor: pointer;
       border: none;
@@ -274,10 +278,10 @@
       cursor: pointer;
     }
 
-    /* ==================== RAPORT 3 MENU (PORTRAIT A4, ANTI-MELEBAR) ==================== */
+    /* ==================== E-RAPORT 3 MENU (PORTRAIT A4, ANTI-MELEBAR) ==================== */
     .raport-meta-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 8px;
       margin-top: 12px;
       padding: 12px;
@@ -341,8 +345,8 @@
     }
     .judul-cover h1 {
       font-family: "Times New Roman", Times, serif;
-      font-size: 19pt;
-      letter-spacing: 1px;
+      font-size: 18pt;
+      letter-spacing: 0.8px;
       margin-bottom: 6px;
       text-transform: uppercase;
     }
@@ -350,7 +354,7 @@
       font-size: 15pt;
       font-weight: bold;
       margin-bottom: 14px;
-      color: #111;
+      color: #1b4332;
     }
     .lembaga-cover h3 {
       font-size: 14pt;
@@ -414,10 +418,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       font-size: 9.5pt;
       color: #555;
       margin-left: 20px;
       flex-shrink: 0;
+      overflow: hidden;
+      background: #fafafa;
+    }
+    .kotak-foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .kop-nilai {
@@ -472,7 +485,34 @@
     .ttd-baris-atas { display: flex; justify-content: space-between; margin-bottom: 14px; }
     .ttd-kolom { width: 46%; }
     .ttd-pimpinan { width: 55%; margin: 0 auto; }
-    .ruang-ttd { height: 56px; }
+
+    /* Ruang TTD & Stempel Resmi */
+    .ruang-ttd {
+      height: 62px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stempel-overlay {
+      position: absolute;
+      left: 24%;
+      top: -12px;
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      opacity: 0.86;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+    .ttd-overlay {
+      position: relative;
+      height: 56px;
+      max-width: 155px;
+      object-fit: contain;
+      z-index: 2;
+      mix-blend-mode: multiply;
+    }
 
     .modal {
       position: fixed;
@@ -581,7 +621,7 @@
         <img src="./logo-tpq-dk.ico" alt="Logo TPQ" />
         <div>
           <strong>TPQ Diinul Kariim</strong>
-          <small>Absensi &amp; Penilaian</small>
+          <small>Absensi &amp; E-Raport</small>
         </div>
       </div>
 
@@ -591,7 +631,7 @@
       <button class="nav-btn" type="button" data-page="mingguan">Penilaian Mingguan</button>
       <button class="nav-btn" type="button" data-page="triwulan">Ujian Pertriwulan</button>
 
-      <div class="nav-group-title">Raport (3 Lembar A4)</div>
+      <div class="nav-group-title">E-Raport (3 Lembar A4)</div>
       <button class="nav-btn" type="button" data-page="raport-cover">Raport Hal 1 (Cover)</button>
       <button class="nav-btn" type="button" data-page="raport-identitas">Raport Hal 2 (Identitas)</button>
       <button class="nav-btn" type="button" data-page="raport-nilai">Raport Hal 3 (Nilai)</button>
@@ -613,7 +653,7 @@
           <div class="head">
             <img id="logoImg" class="logo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
             <div>
-              <h1>Absensi Santri TPQ Diinul Kariim</h1>
+              <h1>Absensi &amp; E-Raport Santri TPQ Diinul Kariim</h1>
               <p id="pembinaInfo" class="sub">Copyright © 2027 TPQ Diinul Kariim. All rights reserved.</p>
             </div>
           </div>
@@ -852,7 +892,7 @@
               <select id="triwulanSantriSelect"><option value="">-- Pilih Santri --</option></select>
               <input id="nilaiBacaan" type="number" min="0" max="100" placeholder="Nilai Bacaan (0-100)" />
               <input id="nilaiHafalan" type="number" min="0" max="100" placeholder="Nilai Hafalan (0-100)" />
-              <input id="nilaiTajwid" type="number" min="0" max="100" placeholder="Nilai Tajwid (0-100)" />
+              <input id="nilaiTajwid" type="number" max="100" min="0" placeholder="Nilai Tajwid (0-100)" />
               <input id="nilaiSholatUjian" type="number" min="0" max="100" placeholder="Nilai Sholat/Wudhu (0-100)" />
             </div>
             <div class="row">
@@ -880,12 +920,12 @@
           </div>
         </section>
 
-        <!-- BARIS KONTROL RAPORT BERSAMA (DIPAKAI OLEH 3 MENU RAPORT) -->
+        <!-- BARIS KONTROL E-RAPORT BERSAMA (DIPAKAI OLEH 3 MENU RAPORT) -->
         <div id="raportControlCard" class="card hidden">
           <div class="row-between">
             <div>
-              <h2>Pengaturan Raport Santri (3 Lembar Terpisah)</h2>
-              <p class="sub">Nilai otomatis tersinkron dari Penilaian Harian, Mingguan &amp; Ujian Pertriwulan.</p>
+              <h2>Pengaturan E-Raport Santri (3 Lembar Terpisah)</h2>
+              <p class="sub">Nilai otomatis tersinkron dari Penilaian Harian, Mingguan &amp; Ujian Pertriwulan, lengkap dengan Foto Santri, TTD &amp; Stempel.</p>
             </div>
             <div class="row" style="margin-top:0;">
               <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
@@ -895,13 +935,22 @@
           </div>
 
           <div class="raport-meta-bar">
+            <label>Upload Foto Santri (Hal 2 • 3x4)
+              <input id="rpInFoto" type="file" accept="image/*" />
+            </label>
+            <label>Upload TTD Mudir (PNG/Transparan)
+              <input id="rpInTtd" type="file" accept="image/*" />
+            </label>
+            <label>Upload Stempel TPQ (PNG/Transparan)
+              <input id="rpInStempel" type="file" accept="image/*" />
+            </label>
             <label>Mudir / Pimpinan TPQ
               <input id="rpInMudir" type="text" value="Muhammad Chaidir Ali" />
             </label>
             <label>Wali Kelas / Pembimbing
               <input id="rpInWali" type="text" placeholder="Nama Ustaz/Ustazah" />
             </label>
-            <label>Tanggal Terbit Raport
+            <label>Tanggal Terbit E-Raport
               <input id="rpInTanggal" type="text" value="3 Januari 2027" />
             </label>
             <label>Tempat, Tanggal Lahir
@@ -929,7 +978,7 @@
         <section id="page-raport-cover" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <h2>Lembar 1 — Sampul (Cover) Raport</h2>
+              <h2>Lembar 1 — Sampul (Cover) E-Raport</h2>
               <button class="sec sm" type="button" onclick="printSingleRaportPage('pageCover')">Cetak Lembar 1</button>
             </div>
             <div class="raport-viewport">
@@ -941,7 +990,7 @@
                         <img id="coverLogo" class="logo-cover" src="./logo-tpq-dk.ico" alt="Logo TPQ Diinul Kariim" />
                         <div class="judul-cover">
                           <h1>LAPORAN HASIL BELAJAR SANTRI</h1>
-                          <h2>(RAPORT)</h2>
+                          <h2>( E-Raport )</h2>
                         </div>
                         <div class="lembaga-cover">
                           <h3>TAMAN PENDIDIKAN AL-QUR’AN (TPQ) DIINUL KARIIM</h3>
@@ -972,14 +1021,18 @@
         <section id="page-raport-identitas" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <h2>Lembar 2 — Identitas Lembaga &amp; Santri</h2>
-              <button class="sec sm" type="button" onclick="printSingleRaportPage('pageIdentitas')">Cetak Lembar 2</button>
+              <h2>Lembar 2 — Identitas Lembaga &amp; Santri (E-Raport)</h2>
+              <div class="aksi-group">
+                <button class="ghost sm" type="button" onclick="document.getElementById('rpInFoto').click()">Upload Foto Santri</button>
+                <button class="warn sm" type="button" id="btnHapusFotoSantri">Hapus Foto</button>
+                <button class="sec sm" type="button" onclick="printSingleRaportPage('pageIdentitas')">Cetak Lembar 2</button>
+              </div>
             </div>
             <div class="raport-viewport">
               <div class="raport-scale-outer" data-scale-outer>
                 <div class="raport-scale-inner" data-scale-inner>
                   <div id="pageIdentitas" class="halaman-raport">
-                    <div class="judul-halaman">IDENTITAS LEMBAGA DAN SANTRI</div>
+                    <div class="judul-halaman">IDENTITAS LEMBAGA DAN SANTRI ( E-Raport )</div>
                     <div class="subjudul-section">I. KETERANGAN TAMAN PENDIDIKAN AL-QUR’AN (TPQ)</div>
                     <table class="tabel-biodata">
                       <tr><td class="col-label">Nama Lembaga / TPQ</td><td class="col-sep">:</td><td>TPQ Diinul Kariim</td></tr>
@@ -1005,11 +1058,14 @@
                     </table>
 
                     <div class="area-ttd-biodata">
-                      <div class="kotak-foto">Pas Foto<br>3 x 4</div>
+                      <div class="kotak-foto" id="bioFotoBox">Pas Foto<br>3 x 4</div>
                       <div style="text-align:center; width:55%; font-size:11pt;">
                         <p>Makassar, <span id="bio-tgl-sah">-</span></p>
                         <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
-                        <div class="ruang-ttd"></div>
+                        <div class="ruang-ttd">
+                          <img class="stempel-overlay js-stempel-img" src="./stempel-tpq.png" alt="Stempel TPQ" onerror="this.style.display='none'" />
+                          <img class="ttd-overlay js-ttd-img" src="./ttd-mudir.png" alt="TTD Mudir" onerror="this.style.display='none'" />
+                        </div>
                         <p><strong id="bio-ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
                         <p>NIP. -</p>
                       </div>
@@ -1025,7 +1081,7 @@
         <section id="page-raport-nilai" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <h2>Lembar 3 — Capaian Hasil Belajar (Nilai)</h2>
+              <h2>Lembar 3 — Capaian Hasil Belajar (E-Raport)</h2>
               <button class="sec sm" type="button" onclick="printSingleRaportPage('pageNilai')">Cetak Lembar 3</button>
             </div>
             <div class="raport-viewport">
@@ -1037,7 +1093,7 @@
                       <p>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim • Kec. Biringkanaya, Kota Makassar</p>
                     </div>
                     <div class="judul-raport-nilai">
-                      <h3>LAPORAN HASIL BELAJAR SANTRI (RAPORT)</h3>
+                      <h3>LAPORAN HASIL BELAJAR SANTRI ( E-Raport )</h3>
                       <p>Periode: Semester Genap • Tahun Ajaran 2026/2027</p>
                     </div>
 
@@ -1101,7 +1157,10 @@
                       <div class="ttd-pimpinan">
                         <p>Menyetujui,</p>
                         <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
-                        <div class="ruang-ttd"></div>
+                        <div class="ruang-ttd">
+                          <img class="stempel-overlay js-stempel-img" src="./stempel-tpq.png" alt="Stempel TPQ" onerror="this.style.display='none'" />
+                          <img class="ttd-overlay js-ttd-img" src="./ttd-mudir.png" alt="TTD Mudir" onerror="this.style.display='none'" />
+                        </div>
                         <p><strong id="ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
                         <p>NIP. -</p>
                       </div>
@@ -1192,6 +1251,8 @@
     const DEFAULT_EXEC =
       "https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec";
     const FALLBACK_LOGO = "./logo-tpq-dk.ico";
+    const DEFAULT_TTD = "./ttd-mudir.png";
+    const DEFAULT_STEMPEL = "./stempel-tpq.png";
     const COPYRIGHT_TEXT = "Copyright © 2027 TPQ Diinul Kariim. All rights reserved.";
     const DEFAULT_MUDIR = "Muhammad Chaidir Ali";
 
@@ -1377,6 +1438,88 @@
       }));
     }
 
+    // Helper baca file gambar ke DataURL (dengan kompresi ringan untuk foto santri)
+    function fileToResizedDataUrl(file, maxW = 480) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/png"));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applySignatureAndStampAssets() {
+      const ttdSrc = localStorage.getItem("TPQ_TTD_MUDIR") || DEFAULT_TTD;
+      const stempelSrc = localStorage.getItem("TPQ_STEMPEL_TPQ") || DEFAULT_STEMPEL;
+      document.querySelectorAll(".js-ttd-img").forEach((img) => {
+        img.style.display = "block";
+        img.src = ttdSrc;
+      });
+      document.querySelectorAll(".js-stempel-img").forEach((img) => {
+        img.style.display = "block";
+        img.src = stempelSrc;
+      });
+    }
+
+    function getSantriFotoKey(nama) {
+      return `TPQ_FOTO_SANTRI_${sheetSelect.value || "DEFAULT"}_${String(nama || "").trim()}`;
+    }
+
+    document.getElementById("rpInFoto").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const sel = document.getElementById("raportSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
+      if (!nama) {
+        alert("Pilih santri terlebih dahulu sebelum mengunggah foto 3x4.");
+        e.target.value = "";
+        return;
+      }
+      const dataUrl = await fileToResizedDataUrl(file, 360);
+      localStorage.setItem(getSantriFotoKey(nama), dataUrl);
+      renderRaportPreview();
+      e.target.value = "";
+    });
+
+    document.getElementById("btnHapusFotoSantri").addEventListener("click", () => {
+      const sel = document.getElementById("raportSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
+      if (!nama) return;
+      localStorage.removeItem(getSantriFotoKey(nama));
+      renderRaportPreview();
+    });
+
+    document.getElementById("rpInTtd").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await fileToResizedDataUrl(file, 420);
+      localStorage.setItem("TPQ_TTD_MUDIR", dataUrl);
+      applySignatureAndStampAssets();
+      e.target.value = "";
+    });
+
+    document.getElementById("rpInStempel").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await fileToResizedDataUrl(file, 360);
+      localStorage.setItem("TPQ_STEMPEL_TPQ", dataUrl);
+      applySignatureAndStampAssets();
+      e.target.value = "";
+    });
+
     function getExecUrl() {
       const saved = localStorage.getItem("TPQ_EXEC_URL") || "";
       return (apiUrlEl.value || saved || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
@@ -1435,7 +1578,8 @@
     async function waitImagesReady(container) {
       const imgs = Array.from(container.querySelectorAll("img"));
       await Promise.all(imgs.map((img) => {
-        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        if (!img.getAttribute("src") || img.style.display === "none") return Promise.resolve();
+        if (img.complete) return Promise.resolve();
         return new Promise((resolve) => {
           img.addEventListener("load", resolve, { once: true });
           img.addEventListener("error", resolve, { once: true });
@@ -1802,6 +1946,15 @@
       document.getElementById("bio-wa").textContent = st?.noWa || "-";
       document.getElementById("bio-tgl-sah").textContent = tglTerbit;
 
+      // Render Foto Santri pada Halaman 2 Identitas
+      const fotoBox = document.getElementById("bioFotoBox");
+      const savedFoto = st ? localStorage.getItem(getSantriFotoKey(st.nama)) : "";
+      if (savedFoto) {
+        fotoBox.innerHTML = `<img src="${savedFoto}" alt="Foto ${escapeHtml(st.nama)}" />`;
+      } else {
+        fotoBox.innerHTML = "Pas Foto<br>3 x 4";
+      }
+
       document.getElementById("nilai-nama").textContent = st ? st.nama : "-";
       document.getElementById("nilai-kelas").textContent = kelas;
       document.getElementById("nilai-nis").textContent = nis;
@@ -1877,7 +2030,7 @@
         addElementFittedToPdfPage(pdf, canvas, 0);
       }
       pdfStaging.innerHTML = "";
-      pdf.save(`Raport_3Lembar_${sanitizeFilename(nama)}.pdf`);
+      pdf.save(`E-Raport_3Lembar_${sanitizeFilename(nama)}.pdf`);
     });
 
     // Rekap & Export
@@ -2151,6 +2304,7 @@
     }
 
     initChecklists();
+    applySignatureAndStampAssets();
     loadInitData();
   </script>
 </body>

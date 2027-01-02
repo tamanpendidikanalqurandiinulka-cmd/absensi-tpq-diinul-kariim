@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Absensi Santri TPQ Diinul Kariim</title>
+  <title>Absensi & Penilaian Santri TPQ Diinul Kariim</title>
   <link rel="icon" href="./logo-tpq-dk.ico" sizes="any" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f766e" />
@@ -26,6 +26,7 @@
       --danger-ink: #991b1b;
       --ok-bg: #dcfce7;
       --ok-ink: #166534;
+      --sidebar-w: 248px;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -33,10 +34,117 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
+    }
+
+    /* Layout Sidebar */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: #0f3d39;
+      color: #ecfdf5;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 120;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .sidebar-brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: cover;
+    }
+    .sidebar-brand strong { display: block; font-size: 0.95rem; }
+    .sidebar-brand small { color: #a7f3d0; font-size: 0.76rem; }
+    .nav-group-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #99f6e4;
+      margin: 8px 8px 2px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #ecfdf5;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); }
+    .nav-btn.active {
+      background: #0f766e;
+      border-color: #5eead4;
+      color: #fff;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      font-size: 0.75rem;
+      color: #99f6e4;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      line-height: 1.45;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
       padding: 16px;
     }
+    .topbar-mobile {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 110;
+    }
+    .drawer-backdrop.show { display: block; }
+
+    @media (max-width: 860px) {
+      .topbar-mobile { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: calc(-1 * var(--sidebar-w));
+        top: 0;
+        height: 100vh;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+    }
+
     .wrap {
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
@@ -63,7 +171,7 @@
       background: #fff;
     }
     h1 { margin: 0; font-size: 1.2rem; }
-    .sub { margin: 3px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .sub { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
     .row {
       display: flex;
       gap: 8px;
@@ -79,7 +187,7 @@
       justify-content: space-between;
     }
     .hidden { display: none !important; }
-    input, select, button {
+    input, select, button, textarea {
       font: inherit;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -87,8 +195,9 @@
       background: #fff;
       color: var(--ink);
     }
-    input[type="text"], input[type="url"], select {
-      flex: 1 1 190px;
+    textarea { width: 100%; min-height: 70px; resize: vertical; }
+    input[type="text"], input[type="url"], input[type="date"], select {
+      flex: 1 1 180px;
       min-width: 0;
     }
     button {
@@ -105,6 +214,7 @@
     button.sm { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     h2 { margin: 0; font-size: 1rem; }
+    h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--primary-dark); }
     .check-label {
       display: inline-flex;
       gap: 6px;
@@ -148,10 +258,7 @@
       white-space: nowrap;
     }
     th { background: #f8fafc; }
-    tr.row-nonaktif {
-      background: #f8fafc;
-      color: #64748b;
-    }
+    tr.row-nonaktif { background: #f8fafc; color: #64748b; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -161,6 +268,8 @@
     }
     .badge.aktif { background: #dcfce7; color: #166534; }
     .badge.nonaktif { background: #fee2e2; color: #991b1b; }
+    .badge.lulus { background: #dbeafe; color: #1e40af; }
+    .badge.ulang { background: #fef3c7; color: #92400e; }
     .aksi-group { display: flex; gap: 6px; align-items: center; }
     .wa-link {
       display: inline-block;
@@ -171,6 +280,36 @@
       text-decoration: none;
       font-size: 0.82rem;
       font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .sub-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafcfc;
+    }
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .checklist label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.86rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
     }
 
     .modal {
@@ -193,7 +332,6 @@
       padding: 18px;
       border: 1px solid var(--border);
     }
-
     .card-sheet {
       margin-top: 14px;
       border: 2px solid #0f766e;
@@ -209,9 +347,7 @@
       justify-content: space-between;
       min-height: 225px;
     }
-    .id-card.back {
-      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 48%);
-    }
+    .id-card.back { background: linear-gradient(180deg, #f8fafc 0%, #ffffff 48%); }
     .card-divider {
       border-top: 2px dashed #94a3b8;
       position: relative;
@@ -225,7 +361,6 @@
       color: #64748b;
       font-size: 0.7rem;
       padding: 0 8px;
-      letter-spacing: 0.04em;
     }
     .card-top { display: flex; gap: 10px; align-items: center; }
     .card-logo {
@@ -252,9 +387,7 @@
       padding-left: 18px;
       font-size: 0.85rem;
       line-height: 1.65;
-      color: var(--ink);
     }
-
     #printArea { display: none; }
     #pdfStaging {
       position: fixed;
@@ -267,7 +400,7 @@
     }
     @media print {
       body { background: #fff; padding: 0; }
-      .wrap, .modal, #pdfStaging { display: none !important; }
+      .app-shell, .modal, #pdfStaging, .drawer-backdrop { display: none !important; }
       #printArea { display: block; padding: 8px; }
       .print-page {
         page-break-after: always;
@@ -277,132 +410,307 @@
         justify-content: center;
         min-height: 95vh;
       }
-      .print-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      .print-page .card-sheet {
-        width: 100%;
-        max-width: 540px;
-        margin-top: 0;
-      }
+      .print-page:last-child { page-break-after: auto; break-after: auto; }
+      .print-page .card-sheet { width: 100%; max-width: 540px; margin-top: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="head">
-        <img id="logoImg" class="logo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="./logo-tpq-dk.ico" alt="Logo TPQ" />
         <div>
-          <h1>Absensi Santri TPQ Diinul Kariim</h1>
-          <p id="pembinaInfo" class="sub">Copyright © 2027 TPQ Diinul Kariim. All rights reserved.</p>
+          <strong>TPQ Diinul Kariim</strong>
+          <small>Absensi &amp; Penilaian</small>
         </div>
       </div>
 
-      <div class="row hidden" id="apiRow">
-        <input
-          id="apiUrl"
-          type="url"
-          value="https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec"
-        />
-        <button id="btnConnect" class="sec" type="button">Hubungkan</button>
+      <div class="nav-group-title">Menu Utama</div>
+      <button class="nav-btn active" type="button" data-page="absensi">Absensi &amp; Barcode</button>
+      <button class="nav-btn" type="button" data-page="harian">Penilaian Harian</button>
+      <button class="nav-btn" type="button" data-page="mingguan">Penilaian Mingguan</button>
+      <button class="nav-btn" type="button" data-page="rekap">Rekap &amp; Export</button>
+
+      <div class="sidebar-foot">
+        Kelas aktif: <span id="sidebarKelas">-</span><br />
+        Data nilai tersimpan lokal + siap sinkron Apps Script.
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar-mobile">
+        <button id="btnToggleMenu" class="sm" type="button">☰ Menu</button>
+        <strong id="mobilePageTitle">Absensi &amp; Barcode</strong>
+        <button id="btnMobileRefresh" class="ghost sm" type="button">Refresh</button>
       </div>
 
-      <div class="row">
-        <select id="sheetSelect">
-          <option value="ABSENSI SHARY">ABSENSI SHARY</option>
-        </select>
-        <button id="btnCopyLink" class="ghost" type="button">Salin Link Izin</button>
-        <button id="btnPrintAll" class="sec" type="button">Cetak Kartu Aktif</button>
-        <button id="btnPdfAll" type="button">Download PDF Kelas</button>
-        <button id="btnRefresh" class="ghost" type="button">Refresh</button>
-      </div>
+      <div class="wrap">
+        <!-- Header Bersama -->
+        <div class="card">
+          <div class="head">
+            <img id="logoImg" class="logo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
+            <div>
+              <h1>Absensi Santri TPQ Diinul Kariim</h1>
+              <p id="pembinaInfo" class="sub">Copyright © 2027 TPQ Diinul Kariim. All rights reserved.</p>
+            </div>
+          </div>
 
-      <div id="statusMsg" class="msg"></div>
-      <div id="waActionBox" class="wa-banner hidden"></div>
-    </div>
+          <div class="row hidden" id="apiRow">
+            <input
+              id="apiUrl"
+              type="url"
+              value="https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec"
+            />
+            <button id="btnConnect" class="sec" type="button">Hubungkan</button>
+          </div>
 
-    <div class="card">
-      <div class="row-between">
-        <h2>1. Scan Kamera (1x Scan Terkunci)</h2>
-        <label class="check-label">
-          <input id="autoContinueCheck" type="checkbox" />
-          <span>Mode Beruntun (Kamera Tetap Menyala)</span>
-        </label>
-      </div>
-      <div class="row">
-        <button id="btnStartCam" type="button">Scan Kamera</button>
-        <button id="btnSwitchCam" class="sec" type="button" disabled>Ganti Kamera</button>
-        <button id="btnStopCam" class="ghost" type="button" disabled>Stop Kamera</button>
-      </div>
-      <div id="reader"></div>
-      <div id="camMsg" class="msg"></div>
-    </div>
+          <div class="row">
+            <select id="sheetSelect">
+              <option value="ABSENSI SHARY">ABSENSI SHARY</option>
+            </select>
+            <button id="btnCopyLink" class="ghost" type="button">Salin Link Izin</button>
+            <button id="btnPrintAll" class="sec" type="button">Cetak Kartu Aktif</button>
+            <button id="btnPdfAll" type="button">Download PDF Kelas</button>
+            <button id="btnRefresh" class="ghost" type="button">Refresh</button>
+          </div>
 
-    <div class="card">
-      <h2>2. Upload Foto Barcode</h2>
-      <div class="row">
-        <input id="photoInput" type="file" accept="image/*" />
-      </div>
-      <div id="readerFile" class="hidden"></div>
-    </div>
-
-    <div class="card">
-      <h2>3. Input Cepat / Scanner USB / Manual</h2>
-      <div class="row">
-        <input id="manualCode" type="text" placeholder="Scan USB / ketik ID atau Nama Santri" />
-        <select id="santriSelect">
-          <option value="">-- Atau Pilih Nama Santri Aktif --</option>
-        </select>
-        <select id="statusSelect">
-          <option value="Hadir">Hadir</option>
-          <option value="Izin">Izin</option>
-          <option value="Sakit">Sakit</option>
-          <option value="Alpa">Alpa</option>
-        </select>
-        <button id="btnSave" type="button">Simpan</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row-between">
-        <div>
-          <h2>4. Daftar Santri, Status &amp; Rekap Kehadiran</h2>
-          <p id="santriCountInfo" class="sub" style="margin-top:2px;">Memuat...</p>
+          <div id="statusMsg" class="msg"></div>
+          <div id="waActionBox" class="wa-banner hidden"></div>
         </div>
-        <div class="row" style="margin-top:0;">
-          <label class="check-label">
-            <input id="hideNonaktifCheck" type="checkbox" checked />
-            <span>Sembunyikan Nonaktif</span>
-          </label>
-          <input id="searchSantri" type="text" placeholder="Cari nama / ID santri..." style="max-width:220px;" />
-        </div>
+
+        <!-- HALAMAN 1: ABSENSI -->
+        <section id="page-absensi" class="page-section">
+          <div class="card">
+            <div class="row-between">
+              <h2>1. Scan Kamera (1x Scan Terkunci)</h2>
+              <label class="check-label">
+                <input id="autoContinueCheck" type="checkbox" />
+                <span>Mode Beruntun (Kamera Tetap Menyala)</span>
+              </label>
+            </div>
+            <div class="row">
+              <button id="btnStartCam" type="button">Scan Kamera</button>
+              <button id="btnSwitchCam" class="sec" type="button" disabled>Ganti Kamera</button>
+              <button id="btnStopCam" class="ghost" type="button" disabled>Stop Kamera</button>
+            </div>
+            <div id="reader"></div>
+            <div id="camMsg" class="msg"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>2. Upload Foto Barcode</h2>
+            <div class="row">
+              <input id="photoInput" type="file" accept="image/*" />
+            </div>
+            <div id="readerFile" class="hidden"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>3. Input Cepat / Scanner USB / Manual</h2>
+            <div class="row">
+              <input id="manualCode" type="text" placeholder="Scan USB / ketik ID atau Nama Santri" />
+              <select id="santriSelect">
+                <option value="">-- Atau Pilih Nama Santri Aktif --</option>
+              </select>
+              <select id="statusSelect">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Alpa">Alpa</option>
+              </select>
+              <button id="btnSave" type="button">Simpan</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <div class="row-between">
+              <div>
+                <h2>4. Daftar Santri, Status &amp; Rekap Kehadiran</h2>
+                <p id="santriCountInfo" class="sub" style="margin-top:2px;">Memuat...</p>
+              </div>
+              <div class="row" style="margin-top:0;">
+                <label class="check-label">
+                  <input id="hideNonaktifCheck" type="checkbox" checked />
+                  <span>Sembunyikan Nonaktif</span>
+                </label>
+                <input id="searchSantri" type="text" placeholder="Cari nama / ID santri..." style="max-width:220px;" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th><th>ID</th><th>Nama Santri</th><th>Status</th><th>No. WA</th>
+                    <th>H</th><th>I</th><th>S</th><th>A</th><th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="santriBody">
+                  <tr><td colspan="10">Memuat daftar santri...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 2: PENILAIAN HARIAN -->
+        <section id="page-harian" class="page-section hidden">
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <h2>Penilaian Harian Santri</h2>
+                <p class="sub">Tilawati/Iqra 4–6, Hafalan Surah Pendek (An-Nas–Ad-Dhuha / An-Nas–Al-Bayyinah ayat 1–3), &amp; Bacaan Sholat</p>
+              </div>
+              <input id="nilaiTanggal" type="date" style="max-width:170px;" />
+            </div>
+
+            <div class="row">
+              <select id="nilaiSantriSelect">
+                <option value="">-- Pilih Santri --</option>
+              </select>
+              <select id="iqraLevel">
+                <option value="Iqra 4">Iqra 4</option>
+                <option value="Iqra 5">Iqra 5</option>
+                <option value="Iqra 6">Iqra 6</option>
+                <option value="Al-Quran">Al-Quran (Khusus)</option>
+              </select>
+              <input id="iqraHalaman" type="text" placeholder="Hal / Juz / Ayat (mis. Hal 12 / Juz 30)" />
+              <select id="iqraNilai">
+                <option value="Lancar (A)">Lancar (A)</option>
+                <option value="Cukup (B)">Cukup (B)</option>
+                <option value="Mengulang (C)">Mengulang (C)</option>
+              </select>
+            </div>
+
+            <div class="grid-2">
+              <div class="sub-box">
+                <h3>Hafalan Surah Pilihan (Khusus Al-Quran)</h3>
+                <div class="row" style="margin-top:0;">
+                  <select id="surahTarget">
+                    <option value="An-Nas - Ad-Dhuha">Surah Pendek: An-Nas s.d. Ad-Dhuha</option>
+                    <option value="An-Nas - Al-Bayyinah 1-3">An-Nas s.d. Al-Bayyinah ayat 1–3</option>
+                    <option value="Al-Bayyinah 1-3">Khusus Al-Bayyinah ayat 1–3</option>
+                  </select>
+                  <select id="surahStatus">
+                    <option value="Mutqin">Mutqin</option>
+                    <option value="Lancar">Lancar</option>
+                    <option value="Perlu Murojaah">Perlu Murojaah</option>
+                  </select>
+                </div>
+                <div id="surahChecklist" class="checklist"></div>
+              </div>
+
+              <div class="sub-box">
+                <h3>Bacaan Sholat &amp; Wudhu (Niat → Salam)</h3>
+                <div class="row" style="margin-top:0;">
+                  <select id="sholatNilai">
+                    <option value="Sangat Baik">Sangat Baik</option>
+                    <option value="Baik">Baik</option>
+                    <option value="Bimbingan">Perlu Bimbingan</option>
+                  </select>
+                </div>
+                <div id="sholatChecklist" class="checklist"></div>
+              </div>
+            </div>
+
+            <div class="row">
+              <textarea id="catatanHarian" placeholder="Catatan pembina harian (tajwid, makhraj, adab)..."></textarea>
+            </div>
+            <div class="row">
+              <button id="btnSimpanHarian" type="button">Simpan Penilaian Harian</button>
+              <button id="btnResetHarian" class="ghost" type="button">Reset Form</button>
+            </div>
+            <div id="harianMsg" class="msg"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>Riwayat Penilaian Harian</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th><th>Santri</th><th>Iqra/Quran</th><th>Surah Terhafal</th>
+                    <th>Sholat/Wudhu</th><th>Catatan</th><th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="harianBody">
+                  <tr><td colspan="7">Belum ada penilaian harian.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 3: PENILAIAN MINGGUAN -->
+        <section id="page-mingguan" class="page-section hidden">
+          <div class="card">
+            <h2>Penilaian Mingguan Santri</h2>
+            <p class="sub">Evaluasi pekanan hafalan surah, kelancaran Iqra 4–6, serta urutan bacaan niat–wudhu–doa wudhu–salam.</p>
+            <div class="row">
+              <input id="pekanLabel" type="text" placeholder="Label Pekan (mis. Pekan 1 - Jan 2027)" />
+              <select id="mingguanSantriSelect">
+                <option value="">-- Pilih Santri --</option>
+              </select>
+              <select id="mingguanPredikat">
+                <option value="Lulus Pekan">Lulus Pekan</option>
+                <option value="Mengulang Sebagian">Mengulang Sebagian</option>
+              </select>
+              <button id="btnSimpanMingguan" type="button">Simpan Evaluasi Mingguan</button>
+            </div>
+            <div class="row">
+              <textarea id="catatanMingguan" placeholder="Ringkasan capaian mingguan & target pekan depan..."></textarea>
+            </div>
+            <div id="mingguanMsg" class="msg"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>Rekap Penilaian Mingguan</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pekan</th><th>Santri</th><th>Rata-rata Harian</th><th>Surah Tuntas</th>
+                    <th>Status</th><th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="mingguanBody">
+                  <tr><td colspan="6">Belum ada evaluasi mingguan.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 4: REKAP & EXPORT -->
+        <section id="page-rekap" class="page-section hidden">
+          <div class="card">
+            <h2>Rekap Gabungan &amp; Export</h2>
+            <p class="sub">Unduh data penilaian harian &amp; mingguan ke CSV untuk arsip atau rekap wali santri.</p>
+            <div class="row">
+              <button id="btnExportCsv" type="button">Download CSV Penilaian</button>
+              <button id="btnSyncPenilaian" class="sec" type="button">Kirim Batch ke Apps Script</button>
+              <button id="btnHapusNilaiKelas" class="warn" type="button">Hapus Nilai Lokal Kelas Ini</button>
+            </div>
+            <div id="rekapMsg" class="msg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th><th>ID</th><th>Nama Santri</th><th>Hadir</th>
+                    <th>Input Harian</th><th>Input Mingguan</th><th>Status Terakhir</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>ID</th>
-              <th>Nama Santri</th>
-              <th>Status</th>
-              <th>No. WA</th>
-              <th>H</th>
-              <th>I</th>
-              <th>S</th>
-              <th>A</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="santriBody">
-            <tr><td colspan="10">Memuat daftar santri...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </main>
   </div>
 
+  <!-- Modal Barcode -->
   <div id="barcodeModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="row-between">
@@ -413,7 +721,6 @@
           <button id="btnCloseModal" class="ghost sm" type="button">Tutup</button>
         </div>
       </div>
-
       <div id="singleCardSheet" class="card-sheet">
         <div class="id-card">
           <div class="card-top">
@@ -427,13 +734,9 @@
             <div id="cardFrontNama" style="font-weight:700;font-size:1.05rem;">-</div>
             <div id="cardFrontId" class="card-sub">ID: -</div>
           </div>
-          <div class="barcode-box">
-            <svg id="barcodeSvg"></svg>
-          </div>
+          <div class="barcode-box"><svg id="barcodeSvg"></svg></div>
         </div>
-
         <div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div>
-
         <div class="id-card back">
           <div class="card-top">
             <img id="cardLogoBack" class="card-logo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
@@ -462,6 +765,21 @@
     const FALLBACK_LOGO = "./logo-tpq-dk.ico";
     const COPYRIGHT_TEXT = "Copyright © 2027 TPQ Diinul Kariim. All rights reserved.";
 
+    const SURAH_ITEMS = [
+      "An-Nas", "Al-Falaq", "Al-Ikhlas", "Al-Lahab", "An-Nashr",
+      "Al-Kafirun", "Al-Kautsar", "Al-Ma'un", "Quraisy", "Al-Fil",
+      "Al-Humazah", "Al-'Ashr", "At-Takatsur", "Al-Qari'ah", "Al-'Adiyat",
+      "Az-Zalzalah", "Al-Bayyinah (1-3)", "Al-Qadr", "Al-'Alaq", "At-Tin",
+      "Al-Insyirah", "Ad-Dhuha"
+    ];
+
+    const SHOLAT_ITEMS = [
+      "Niat Sholat", "Wudhu", "Doa Sesudah Wudhu", "Takbiratul Ihram",
+      "Doa Iftitah", "Al-Fatihah", "Ruku & Tasbih", "I'tidal",
+      "Sujud & Tasbih", "Duduk Antara 2 Sujud", "Tasyahud Awal",
+      "Tasyahud Akhir & Shalawat", "Salam"
+    ];
+
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
     const santriSelect = document.getElementById("santriSelect");
@@ -469,12 +787,19 @@
     const hideNonaktifCheck = document.getElementById("hideNonaktifCheck");
     const santriCountInfo = document.getElementById("santriCountInfo");
     const pembinaInfo = document.getElementById("pembinaInfo");
+    const sidebarKelas = document.getElementById("sidebarKelas");
+    const mobilePageTitle = document.getElementById("mobilePageTitle");
     const logoImg = document.getElementById("logoImg");
     const statusMsg = document.getElementById("statusMsg");
     const waActionBox = document.getElementById("waActionBox");
     const camMsg = document.getElementById("camMsg");
     const santriBody = document.getElementById("santriBody");
     const autoContinueCheck = document.getElementById("autoContinueCheck");
+
+    const sidebar = document.getElementById("sidebar");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const btnToggleMenu = document.getElementById("btnToggleMenu");
+    const btnMobileRefresh = document.getElementById("btnMobileRefresh");
 
     const btnConnect = document.getElementById("btnConnect");
     const btnRefresh = document.getElementById("btnRefresh");
@@ -497,76 +822,114 @@
     const printArea = document.getElementById("printArea");
     const pdfStaging = document.getElementById("pdfStaging");
 
-    let html5Qr = null;
-    let html5QrFile = null;
-    let cameras = [];
-    let currentCamIdx = 0;
-    let lastScanText = "";
-    let lastScanTime = 0;
-    let pembinaMap = {};
-    let santriList = [];
-    let currentLogoSrc = FALLBACK_LOGO;
-    let activeModalSantri = null;
+    let html5Qr = null, html5QrFile = null, cameras = [], currentCamIdx = 0;
+    let lastScanText = "", lastScanTime = 0, pembinaMap = {}, santriList = [];
+    let currentLogoSrc = FALLBACK_LOGO, activeModalSantri = null;
     let detectedAbsenAction = localStorage.getItem("TPQ_ABSEN_ACTION") || "";
 
-    // Kunci keras anti-double-scan
-    let scanSessionActive = false;
-    let isScanLocked = false;
-    let isCameraStarting = false;
-    let isSavingAbsensi = false;
+    let scanSessionActive = false, isScanLocked = false, isCameraStarting = false, isSavingAbsensi = false;
     let cooldownTimer = null;
     const scannedTodaySet = new Set();
+
+    // Navigasi Sidebar
+    const PAGE_TITLES = {
+      absensi: "Absensi & Barcode",
+      harian: "Penilaian Harian",
+      mingguan: "Penilaian Mingguan",
+      rekap: "Rekap & Export"
+    };
+
+    function openPage(page) {
+      document.querySelectorAll(".page-section").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `page-${page}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-page") === page);
+      });
+      mobilePageTitle.textContent = PAGE_TITLES[page] || "TPQ Diinul Kariim";
+      sidebar.classList.remove("open");
+      drawerBackdrop.classList.remove("show");
+      if (page === "harian") renderHarianTable();
+      if (page === "mingguan") renderMingguanTable();
+      if (page === "rekap") renderRekapTable();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openPage(btn.getAttribute("data-page")));
+    });
+    btnToggleMenu.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      drawerBackdrop.classList.toggle("show");
+    });
+    drawerBackdrop.addEventListener("click", () => {
+      sidebar.classList.remove("open");
+      drawerBackdrop.classList.remove("show");
+    });
+    btnMobileRefresh.addEventListener("click", () => loadInitData(sheetSelect.value));
+
+    // Render Checklist Surah & Sholat
+    function initChecklists() {
+      document.getElementById("surahChecklist").innerHTML = SURAH_ITEMS.map((item) =>
+        `<label><input type="checkbox" class="surah-cb" value="${escapeHtml(item)}" /><span>${escapeHtml(item)}</span></label>`
+      ).join("");
+      document.getElementById("sholatChecklist").innerHTML = SHOLAT_ITEMS.map((item) =>
+        `<label><input type="checkbox" class="sholat-cb" value="${escapeHtml(item)}" /><span>${escapeHtml(item)}</span></label>`
+      ).join("");
+      document.getElementById("nilaiTanggal").value = new Date().toISOString().slice(0, 10);
+    }
+
+    function getPenilaianStorage() {
+      const key = `TPQ_PENILAIAN_${sheetSelect.value || "DEFAULT"}`;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+        return {
+          key,
+          harian: Array.isArray(parsed.harian) ? parsed.harian : [],
+          mingguan: Array.isArray(parsed.mingguan) ? parsed.mingguan : []
+        };
+      } catch (_) {
+        return { key, harian: [], mingguan: [] };
+      }
+    }
+
+    function savePenilaianStorage(data) {
+      localStorage.setItem(data.key, JSON.stringify({ harian: data.harian, mingguan: data.mingguan }));
+    }
 
     function getExecUrl() {
       const saved = localStorage.getItem("TPQ_EXEC_URL") || "";
       return (apiUrlEl.value || saved || DEFAULT_EXEC).trim() || DEFAULT_EXEC;
     }
-
     function showMsg(el, text, isErr = false) {
       el.textContent = text;
       el.className = "msg " + (isErr ? "err" : "ok");
     }
-
-    function clearMsg(el) {
-      el.textContent = "";
-      el.className = "msg";
-    }
-
+    function clearMsg(el) { el.textContent = ""; el.className = "msg"; }
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = str == null ? "" : String(str);
       return div.innerHTML;
     }
-
     function sanitizeFilename(str) {
-      return String(str || "kartu")
-        .replace(/[^a-zA-Z0-9_-]+/g, "_")
-        .replace(/^_+|_+$/g, "") || "kartu";
+      return String(str || "kartu").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "kartu";
     }
-
     function formatWaDigits(raw) {
       let d = String(raw || "").replace(/\D/g, "");
       if (!d) return "";
       if (d.startsWith("0")) d = "62" + d.slice(1);
       return d;
     }
-
     function isSantriAktif(st) {
       const raw = String(st && (st.statusAktif ?? st.aktif ?? st.statusSantri ?? "Aktif")).trim().toLowerCase();
       return raw !== "nonaktif" && raw !== "tidak aktif" && raw !== "false" && raw !== "0";
     }
-
     function isHiddenSheet(name) {
-      const normalized = String(name || "").trim().toLowerCase().replace(/\s+/g, "");
-      return normalized === "sheet1";
+      return String(name || "").trim().toLowerCase().replace(/\s+/g, "") === "sheet1";
     }
-
     function getTodayKey(kode) {
       const d = new Date();
-      const ymd = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-      return `${sheetSelect.value}|${ymd}|${String(kode || "").trim().toLowerCase()}`;
+      return `${sheetSelect.value}|${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}|${String(kode || "").trim().toLowerCase()}`;
     }
-
     function playScanFeedback() {
       try {
         if (navigator.vibrate) navigator.vibrate(80);
@@ -575,37 +938,26 @@
         const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.09);
+        osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
       } catch (_) {}
     }
-
     async function waitImagesReady(container) {
       const imgs = Array.from(container.querySelectorAll("img"));
-      await Promise.all(
-        imgs.map((img) => {
-          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-          return new Promise((resolve) => {
-            img.addEventListener("load", resolve, { once: true });
-            img.addEventListener("error", resolve, { once: true });
-          });
-        })
-      );
+      await Promise.all(imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+        });
+      }));
     }
-
     function renderWaAction(data) {
       waActionBox.innerHTML = "";
       if (data && data.waUrl) {
         const a = document.createElement("a");
-        a.className = "wa-link";
-        a.href = data.waUrl;
-        a.target = "_blank";
-        a.rel = "noopener";
+        a.className = "wa-link"; a.href = data.waUrl; a.target = "_blank"; a.rel = "noopener";
         a.textContent = "Kirim Notifikasi WA";
         waActionBox.appendChild(a);
         waActionBox.classList.remove("hidden");
@@ -628,44 +980,38 @@
         const data = await res.json();
         if (!data.sukses) throw new Error(data.pesan || "Respon server tidak valid.");
 
-        currentLogoSrc =
-          data.logoDataUrl && String(data.logoDataUrl).startsWith("data:image/")
-            ? data.logoDataUrl
-            : FALLBACK_LOGO;
+        currentLogoSrc = data.logoDataUrl && String(data.logoDataUrl).startsWith("data:image/") ? data.logoDataUrl : FALLBACK_LOGO;
         logoImg.src = currentLogoSrc;
         document.getElementById("cardLogoFront").src = currentLogoSrc;
         document.getElementById("cardLogoBack").src = currentLogoSrc;
 
         pembinaMap = data.pembinaInfo || {};
-        const rawSheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length
-          ? data.daftarSheet
-          : ["ABSENSI SHARY"];
+        const rawSheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length ? data.daftarSheet : ["ABSENSI SHARY"];
         const filteredSheets = rawSheets.filter((s) => !isHiddenSheet(s));
         const sheets = filteredSheets.length ? filteredSheets : ["ABSENSI SHARY"];
-        const activeSheet = sheets.includes(data.sheetAktif)
-          ? data.sheetAktif
-          : (sheets.includes(targetSheet) ? targetSheet : sheets[0]);
+        const activeSheet = sheets.includes(data.sheetAktif) ? data.sheetAktif : (sheets.includes(targetSheet) ? targetSheet : sheets[0]);
 
-        sheetSelect.innerHTML = sheets
-          .map((s) => `<option value="${escapeHtml(s)}"${s === activeSheet ? " selected" : ""}>${escapeHtml(s)}</option>`)
-          .join("");
-
+        sheetSelect.innerHTML = sheets.map((s) => `<option value="${escapeHtml(s)}"${s === activeSheet ? " selected" : ""}>${escapeHtml(s)}</option>`).join("");
+        sidebarKelas.textContent = activeSheet;
         pembinaInfo.textContent = COPYRIGHT_TEXT;
 
         santriList = Array.isArray(data.santri) ? data.santri : [];
         const aktifList = santriList.filter(isSantriAktif);
 
-        santriSelect.innerHTML =
-          '<option value="">-- Atau Pilih Nama Santri Aktif --</option>' +
-          aktifList
-            .map((st) => {
-              const kodeVal = st.barcode || st.idPendek || st.nama;
-              const label = st.idPendek ? `${st.idPendek} - ${st.nama}` : st.nama;
-              return `<option value="${escapeHtml(kodeVal)}">${escapeHtml(label)}</option>`;
-            })
-            .join("");
+        const optionsHtml = '<option value="">-- Pilih Santri Aktif --</option>' + aktifList.map((st) => {
+          const kodeVal = st.barcode || st.idPendek || st.nama;
+          const label = st.idPendek ? `${st.idPendek} - ${st.nama}` : st.nama;
+          return `<option value="${escapeHtml(kodeVal)}" data-nama="${escapeHtml(st.nama)}">${escapeHtml(label)}</option>`;
+        }).join("");
+
+        santriSelect.innerHTML = optionsHtml;
+        document.getElementById("nilaiSantriSelect").innerHTML = optionsHtml;
+        document.getElementById("mingguanSantriSelect").innerHTML = optionsHtml;
 
         renderTabelSantri();
+        renderHarianTable();
+        renderMingguanTable();
+        renderRekapTable();
       } catch (err) {
         pembinaInfo.textContent = COPYRIGHT_TEXT;
         showMsg(statusMsg, `Gagal memuat data: ${err.message}`, true);
@@ -684,11 +1030,7 @@
       const filtered = santriList.filter((st) => {
         if (hideNonaktif && !isSantriAktif(st)) return false;
         if (!q) return true;
-        return (
-          String(st.nama || "").toLowerCase().includes(q) ||
-          String(st.idPendek || "").toLowerCase().includes(q) ||
-          String(st.noWa || "").toLowerCase().includes(q)
-        );
+        return String(st.nama || "").toLowerCase().includes(q) || String(st.idPendek || "").toLowerCase().includes(q);
       });
 
       if (!filtered.length) {
@@ -696,112 +1038,223 @@
         return;
       }
 
-      santriBody.innerHTML = filtered
-        .map((st, idx) => {
-          const aktif = isSantriAktif(st);
-          const waNum = formatWaDigits(st.noWa);
-          const waText = encodeURIComponent(
-            `Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *${st.nama}* (${activeSheet}) — Hadir: ${st.hadir}, Izin: ${st.izin}, Sakit: ${st.sakit}, Alpa: ${st.alpa}. — TPQ Diinul Kariim`
-          );
-          const waBtn = waNum
-            ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">WA</a>`
-            : "-";
-          const statusBadge = aktif
-            ? '<span class="badge aktif">Aktif</span>'
-            : '<span class="badge nonaktif">Nonaktif</span>';
-          const toggleBtn = aktif
-            ? `<button class="warn sm" type="button" data-action="toggle-status" data-idx="${idx}">Nonaktifkan</button>`
-            : `<button class="sm" type="button" data-action="toggle-status" data-idx="${idx}">Aktifkan</button>`;
+      santriBody.innerHTML = filtered.map((st, idx) => {
+        const aktif = isSantriAktif(st);
+        const waNum = formatWaDigits(st.noWa);
+        const waText = encodeURIComponent(`Assalamu'alaikum Bapak/Ibu, rekap kehadiran ananda *${st.nama}* (${activeSheet}) — Hadir: ${st.hadir}, Izin: ${st.izin}, Sakit: ${st.sakit}, Alpa: ${st.alpa}. — TPQ Diinul Kariim`);
+        const waBtn = waNum ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">WA</a>` : "-";
+        const statusBadge = aktif ? '<span class="badge aktif">Aktif</span>' : '<span class="badge nonaktif">Nonaktif</span>';
+        const toggleBtn = aktif
+          ? `<button class="warn sm" type="button" data-action="toggle-status" data-idx="${idx}">Nonaktifkan</button>`
+          : `<button class="sm" type="button" data-action="toggle-status" data-idx="${idx}">Aktifkan</button>`;
 
-          return `
-            <tr class="${aktif ? "" : "row-nonaktif"}">
-              <td>${escapeHtml(st.no || idx + 1)}</td>
-              <td>${escapeHtml(st.idPendek || "-")}</td>
-              <td>${escapeHtml(st.nama || "")}</td>
-              <td>${statusBadge}</td>
-              <td>${escapeHtml(waNum || "-")}</td>
-              <td>${escapeHtml(st.hadir ?? 0)}</td>
-              <td>${escapeHtml(st.izin ?? 0)}</td>
-              <td>${escapeHtml(st.sakit ?? 0)}</td>
-              <td>${escapeHtml(st.alpa ?? 0)}</td>
-              <td>
-                <div class="aksi-group">
-                  <button class="ghost sm" type="button" data-action="edit-wa" data-idx="${idx}">Edit WA</button>
-                  <button class="sec sm" type="button" data-action="barcode" data-idx="${idx}">Barcode</button>
-                  ${toggleBtn}
-                  ${waBtn}
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
+        return `
+          <tr class="${aktif ? "" : "row-nonaktif"}">
+            <td>${escapeHtml(st.no || idx + 1)}</td><td>${escapeHtml(st.idPendek || "-")}</td><td>${escapeHtml(st.nama || "")}</td>
+            <td>${statusBadge}</td><td>${escapeHtml(waNum || "-")}</td>
+            <td>${escapeHtml(st.hadir ?? 0)}</td><td>${escapeHtml(st.izin ?? 0)}</td><td>${escapeHtml(st.sakit ?? 0)}</td><td>${escapeHtml(st.alpa ?? 0)}</td>
+            <td><div class="aksi-group">
+              <button class="ghost sm" type="button" data-action="edit-wa" data-idx="${idx}">Edit WA</button>
+              <button class="sec sm" type="button" data-action="barcode" data-idx="${idx}">Barcode</button>
+              ${toggleBtn} ${waBtn}
+            </div></td>
+          </tr>`;
+      }).join("");
 
       santriBody.querySelectorAll("button[data-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const idx = Number(btn.getAttribute("data-idx"));
-          const st = filtered[idx];
+          const st = filtered[Number(btn.getAttribute("data-idx"))];
           if (!st) return;
           const act = btn.getAttribute("data-action");
-          if (act === "edit-wa") {
-            editNoWaSantri(st.nama, st.noWa);
-          } else if (act === "toggle-status") {
-            ubahStatusSantri(st);
-          } else {
-            bukaKartuBarcode(st, activeSheet);
-          }
+          if (act === "edit-wa") editNoWaSantri(st.nama, st.noWa);
+          else if (act === "toggle-status") ubahStatusSantri(st);
+          else bukaKartuBarcode(st, activeSheet);
         });
       });
     }
 
+    // Penilaian Harian & Mingguan Handlers
+    document.getElementById("btnSimpanHarian").addEventListener("click", () => {
+      const sel = document.getElementById("nilaiSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || sel.value;
+      if (!nama) return showMsg(document.getElementById("harianMsg"), "Pilih santri terlebih dahulu.", true);
+
+      const surah = Array.from(document.querySelectorAll(".surah-cb:checked")).map((c) => c.value);
+      const sholat = Array.from(document.querySelectorAll(".sholat-cb:checked")).map((c) => c.value);
+
+      const store = getPenilaianStorage();
+      store.harian.unshift({
+        id: Date.now(),
+        tanggal: document.getElementById("nilaiTanggal").value,
+        kode: sel.value,
+        nama,
+        iqra: `${document.getElementById("iqraLevel").value} (${document.getElementById("iqraHalaman").value || "-"}) - ${document.getElementById("iqraNilai").value}`,
+        surahTarget: document.getElementById("surahTarget").value,
+        surahStatus: document.getElementById("surahStatus").value,
+        surah,
+        sholatNilai: document.getElementById("sholatNilai").value,
+        sholat,
+        catatan: document.getElementById("catatanHarian").value.trim()
+      });
+      savePenilaianStorage(store);
+      renderHarianTable();
+      renderRekapTable();
+      showMsg(document.getElementById("harianMsg"), `Penilaian harian ${nama} tersimpan.`);
+    });
+
+    document.getElementById("btnResetHarian").addEventListener("click", () => {
+      document.querySelectorAll(".surah-cb, .sholat-cb").forEach((c) => (c.checked = false));
+      document.getElementById("iqraHalaman").value = "";
+      document.getElementById("catatanHarian").value = "";
+      clearMsg(document.getElementById("harianMsg"));
+    });
+
+    function renderHarianTable() {
+      const store = getPenilaianStorage();
+      const body = document.getElementById("harianBody");
+      if (!store.harian.length) {
+        body.innerHTML = '<tr><td colspan="7">Belum ada penilaian harian.</td></tr>';
+        return;
+      }
+      body.innerHTML = store.harian.map((row) => `
+        <tr>
+          <td>${escapeHtml(row.tanggal)}</td>
+          <td>${escapeHtml(row.nama)}</td>
+          <td>${escapeHtml(row.iqra)}</td>
+          <td>${escapeHtml(row.surah.length ? `${row.surah.length} surah (${row.surahStatus})` : row.surahStatus)}</td>
+          <td>${escapeHtml(`${row.sholatNilai} (${row.sholat.length}/13)`)}</td>
+          <td>${escapeHtml(row.catatan || "-")}</td>
+          <td><button class="warn sm" type="button" onclick="hapusHarian(${row.id})">Hapus</button></td>
+        </tr>`).join("");
+    }
+
+    window.hapusHarian = function(id) {
+      const store = getPenilaianStorage();
+      store.harian = store.harian.filter((r) => r.id !== id);
+      savePenilaianStorage(store);
+      renderHarianTable();
+      renderRekapTable();
+    };
+
+    document.getElementById("btnSimpanMingguan").addEventListener("click", () => {
+      const sel = document.getElementById("mingguanSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || sel.value;
+      const pekan = document.getElementById("pekanLabel").value.trim() || "Pekan Ini";
+      if (!nama) return showMsg(document.getElementById("mingguanMsg"), "Pilih santri terlebih dahulu.", true);
+
+      const store = getPenilaianStorage();
+      const harianSantri = store.harian.filter((h) => h.nama === nama);
+      const totalSurah = new Set(harianSantri.flatMap((h) => h.surah || [])).size;
+      const predikat = document.getElementById("mingguanPredikat").value;
+
+      store.mingguan.unshift({
+        id: Date.now(),
+        pekan,
+        nama,
+        jumlahHarian: harianSantri.length,
+        totalSurah,
+        predikat,
+        catatan: document.getElementById("catatanMingguan").value.trim()
+      });
+      savePenilaianStorage(store);
+      renderMingguanTable();
+      renderRekapTable();
+      showMsg(document.getElementById("mingguanMsg"), `Evaluasi mingguan ${nama} tersimpan.`);
+    });
+
+    function renderMingguanTable() {
+      const store = getPenilaianStorage();
+      const body = document.getElementById("mingguanBody");
+      if (!store.mingguan.length) {
+        body.innerHTML = '<tr><td colspan="6">Belum ada evaluasi mingguan.</td></tr>';
+        return;
+      }
+      body.innerHTML = store.mingguan.map((r) => {
+        const badge = r.predikat.includes("Lulus") ? '<span class="badge lulus">Lulus Pekan</span>' : '<span class="badge ulang">Mengulang</span>';
+        return `<tr>
+          <td>${escapeHtml(r.pekan)}</td><td>${escapeHtml(r.nama)}</td><td>${escapeHtml(r.jumlahHarian)} input</td>
+          <td>${escapeHtml(r.totalSurah)} surah</td><td>${badge}</td><td>${escapeHtml(r.catatan || "-")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderRekapTable() {
+      const store = getPenilaianStorage();
+      const body = document.getElementById("rekapBody");
+      if (!santriList.length) {
+        body.innerHTML = '<tr><td colspan="7">Memuat santri...</td></tr>';
+        return;
+      }
+      body.innerHTML = santriList.map((st, i) => {
+        const hCount = store.harian.filter((h) => h.nama === st.nama).length;
+        const mList = store.mingguan.filter((m) => m.nama === st.nama);
+        const lastStatus = mList[0]?.predikat || (hCount ? "Aktif Dinilai" : "Belum Dinilai");
+        return `<tr>
+          <td>${i + 1}</td><td>${escapeHtml(st.idPendek || "-")}</td><td>${escapeHtml(st.nama)}</td>
+          <td>${escapeHtml(st.hadir ?? 0)}</td><td>${hCount}</td><td>${mList.length}</td><td>${escapeHtml(lastStatus)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const store = getPenilaianStorage();
+      const rows = [["Tipe", "Tanggal/Pekan", "Santri", "Iqra/Jumlah", "Surah", "Sholat/Status", "Catatan"]];
+      store.harian.forEach((h) => rows.push(["Harian", h.tanggal, h.nama, h.iqra, (h.surah || []).join("; "), h.sholatNilai, h.catatan || ""]));
+      store.mingguan.forEach((m) => rows.push(["Mingguan", m.pekan, m.nama, `${m.jumlahHarian}x`, `${m.totalSurah} surah`, m.predikat, m.catatan || ""]));
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Penilaian_${sanitizeFilename(sheetSelect.value)}.csv`;
+      a.click();
+      showMsg(document.getElementById("rekapMsg"), "CSV penilaian berhasil diunduh.");
+    });
+
+    document.getElementById("btnSyncPenilaian").addEventListener("click", async () => {
+      const store = getPenilaianStorage();
+      try {
+        const res = await fetch(getExecUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "simpanPenilaian", namaSheet: sheetSelect.value, harian: store.harian, mingguan: store.mingguan })
+        });
+        const data = await res.json();
+        showMsg(document.getElementById("rekapMsg"), data.pesan || "Batch penilaian dikirim.", !data.sukses);
+      } catch (err) {
+        showMsg(document.getElementById("rekapMsg"), `Gagal kirim ke Apps Script: ${err.message} (data tetap aman di lokal)`, true);
+      }
+    });
+
+    document.getElementById("btnHapusNilaiKelas").addEventListener("click", () => {
+      if (!confirm(`Hapus semua penilaian lokal untuk kelas ${sheetSelect.value}?`)) return;
+      const store = getPenilaianStorage();
+      store.harian = []; store.mingguan = [];
+      savePenilaianStorage(store);
+      renderHarianTable(); renderMingguanTable(); renderRekapTable();
+      showMsg(document.getElementById("rekapMsg"), "Penilaian lokal kelas dihapus.");
+    });
+
+    // Absensi & Kamera 1x Scan Terkunci (dipertahankan)
     async function simpanAbsensi(kodeInput, statusVal, sumber = "manual") {
       const kode = String(kodeInput || "").trim();
       const status = String(statusVal || "Hadir").trim();
-      if (!kode) {
-        showMsg(statusMsg, "Masukkan ID, barcode, atau pilih nama santri terlebih dahulu.", true);
-        return { sukses: false, pesan: "Kode kosong" };
-      }
-      if (isSavingAbsensi) {
-        return { sukses: false, pesan: "Sedang menyimpan" };
-      }
+      if (!kode) return { sukses: false, pesan: "Kode kosong" };
+      if (isSavingAbsensi) return { sukses: false, pesan: "Sedang menyimpan" };
+      isSavingAbsensi = true; btnSave.disabled = true;
 
-      isSavingAbsensi = true;
-      btnSave.disabled = true;
-
-      const baseActions = [
-        "catatAbsensi",
-        "simpanAbsensi",
-        "absensi",
-        "recordAttendance",
-        "inputAbsensi",
-        "tambahAbsensi",
-        "absen"
-      ];
-      const candidateActions = detectedAbsenAction
-        ? [detectedAbsenAction, ...baseActions.filter((a) => a !== detectedAbsenAction)]
-        : baseActions;
-
+      const baseActions = ["catatAbsensi", "simpanAbsensi", "absensi", "recordAttendance", "inputAbsensi", "tambahAbsensi", "absen"];
+      const candidateActions = detectedAbsenAction ? [detectedAbsenAction, ...baseActions.filter((a) => a !== detectedAbsenAction)] : baseActions;
       try {
         let lastData = null;
-
         for (const act of candidateActions) {
           const res = await fetch(getExecUrl(), {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: act,
-              namaSheet: sheetSelect.value,
-              kode,
-              barcode: kode,
-              idSantri: kode,
-              status,
-              sumber
-            })
+            body: JSON.stringify({ action: act, namaSheet: sheetSelect.value, kode, barcode: kode, idSantri: kode, status, sumber })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           lastData = data;
-
           if (data && data.sukses) {
             detectedAbsenAction = act;
             localStorage.setItem("TPQ_ABSEN_ACTION", act);
@@ -810,409 +1263,163 @@
             await loadInitData(sheetSelect.value);
             return data;
           }
-
-          const msg = String((data && data.pesan) || "");
-          if (!/action tidak dikenal/i.test(msg)) {
-            throw new Error(msg || "Gagal menyimpan absensi.");
-          }
+          if (!/action tidak dikenal/i.test(String(data?.pesan || ""))) throw new Error(data?.pesan || "Gagal menyimpan absensi.");
         }
-
-        throw new Error((lastData && lastData.pesan) || "Action tidak dikenal di Apps Script.");
+        throw new Error(lastData?.pesan || "Action tidak dikenal di Apps Script.");
       } catch (err) {
         showMsg(statusMsg, `Gagal simpan absensi: ${err.message}`, true);
         return { sukses: false, pesan: err.message };
       } finally {
-        isSavingAbsensi = false;
-        btnSave.disabled = false;
+        isSavingAbsensi = false; btnSave.disabled = false;
       }
     }
 
     async function ubahStatusSantri(st) {
-      const aktifSekarang = isSantriAktif(st);
-      const statusBaru = aktifSekarang ? "Nonaktif" : "Aktif";
+      const statusBaru = isSantriAktif(st) ? "Nonaktif" : "Aktif";
       if (!confirm(`Ubah status ananda "${st.nama}" menjadi ${statusBaru}?`)) return;
-
-      try {
-        const res = await fetch(getExecUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "setStatusSantri",
-            namaSheet: sheetSelect.value,
-            namaSantri: st.nama,
-            statusSantri: statusBaru
-          })
-        });
-        const data = await res.json();
-        if (!data.sukses) throw new Error(data.pesan || "Gagal mengubah status santri.");
-        showMsg(statusMsg, data.pesan || `Status "${st.nama}" diubah menjadi ${statusBaru}.`);
-        await loadInitData(sheetSelect.value);
-      } catch (err) {
-        showMsg(statusMsg, `Gagal ubah status: ${err.message}`, true);
-      }
+      const res = await fetch(getExecUrl(), {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "setStatusSantri", namaSheet: sheetSelect.value, namaSantri: st.nama, statusSantri: statusBaru })
+      });
+      const data = await res.json();
+      showMsg(statusMsg, data.pesan || `Status diubah menjadi ${statusBaru}.`, !data.sukses);
+      await loadInitData(sheetSelect.value);
     }
 
     async function editNoWaSantri(namaSantri, noWaLama) {
-      const input = prompt(`Edit nomor WA untuk ${namaSantri} (contoh: 6281234567890):`, noWaLama || "");
+      const input = prompt(`Edit nomor WA untuk ${namaSantri}:`, noWaLama || "");
       if (input === null) return;
-
-      try {
-        const res = await fetch(getExecUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateNoWa",
-            namaSheet: sheetSelect.value,
-            namaSantri,
-            noWaBaru: input.trim()
-          })
-        });
-        const data = await res.json();
-        if (!data.sukses) throw new Error(data.pesan || "Gagal memperbarui nomor WA.");
-        showMsg(statusMsg, data.pesan || "Nomor WA berhasil diperbarui.");
-        await loadInitData(sheetSelect.value);
-      } catch (err) {
-        showMsg(statusMsg, `Gagal edit WA: ${err.message}`, true);
-      }
+      const res = await fetch(getExecUrl(), {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "updateNoWa", namaSheet: sheetSelect.value, namaSantri, noWaBaru: input.trim() })
+      });
+      const data = await res.json();
+      showMsg(statusMsg, data.pesan || "Nomor WA diperbarui.", !data.sukses);
+      await loadInitData(sheetSelect.value);
     }
 
     function bukaKartuBarcode(st, activeSheet) {
       activeModalSantri = st;
       const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
-
-      document.getElementById("cardLogoFront").src = currentLogoSrc;
-      document.getElementById("cardLogoBack").src = currentLogoSrc;
       document.getElementById("cardFrontKelas").textContent = activeSheet;
       document.getElementById("cardFrontNama").textContent = st.nama || "-";
       document.getElementById("cardFrontId").textContent = `ID: ${st.idPendek || "-"}`;
-
-      JsBarcode("#barcodeSvg", kode || "TPQ", {
-        format: "CODE128",
-        displayValue: true,
-        fontSize: 13,
-        height: 52,
-        margin: 4
-      });
-
+      JsBarcode("#barcodeSvg", kode || "TPQ", { format: "CODE128", displayValue: true, fontSize: 13, height: 52, margin: 4 });
       barcodeModal.classList.remove("hidden");
     }
 
     function buildCombinedCardHtml(st, activeSheet, _pembina, idSuffix) {
       const kode = String(st.barcode || st.idPendek || st.nama || "").trim();
-      return `
-        <div class="card-sheet">
-          <div class="id-card">
-            <div class="card-top">
-              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
-              <div>
-                <div class="card-title">TPQ DIINUL KARIIM</div>
-                <div class="card-sub">${escapeHtml(activeSheet)}</div>
-              </div>
-            </div>
-            <div style="margin-top:10px;">
-              <div style="font-weight:700;font-size:1.05rem;">${escapeHtml(st.nama)}</div>
-              <div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div>
-            </div>
-            <div class="barcode-box">
-              <svg class="bc-target" data-code="${escapeHtml(kode || "TPQ")}" id="${idSuffix}"></svg>
-            </div>
-          </div>
-
-          <div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div>
-
-          <div class="id-card back">
-            <div class="card-top">
-              <img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" />
-              <div>
-                <div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div>
-                <div class="card-sub">Panduan Santri</div>
-              </div>
-            </div>
-            <ol class="back-list">
-              <li>Hadir tepat waktu dan membawa kartu barcode saat mengaji.</li>
-              <li>Berpakaian rapi, sopan, dan menutup aurat.</li>
-              <li>Menjaga adab, kebersihan, dan ketenangan di ruang belajar.</li>
-              <li>Jika berhalangan hadir, sampaikan izin/sakit kepada pembina atau lewat Link Izin.</li>
-            </ol>
-          </div>
-        </div>
-      `;
-    }
-
-    function getActiveSantriForPrint() {
-      return santriList.filter(isSantriAktif);
-    }
-
-    async function cetakSemuaKartuKelas() {
-      const targetList = getActiveSantriForPrint();
-      if (!targetList.length) {
-        showMsg(statusMsg, "Tidak ada santri aktif untuk dicetak.", true);
-        return;
-      }
-      const activeSheet = sheetSelect.value;
-      const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
-
-      printArea.innerHTML = targetList
-        .map((st, i) => `<div class="print-page">${buildCombinedCardHtml(st, activeSheet, pembina, `pbc_${i}`)}</div>`)
-        .join("");
-
-      printArea.querySelectorAll("svg.bc-target").forEach((svg) => {
-        JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
-          format: "CODE128",
-          displayValue: true,
-          fontSize: 13,
-          height: 50,
-          margin: 4
-        });
-      });
-
-      await waitImagesReady(printArea);
-      window.print();
+      return `<div class="card-sheet"><div class="id-card"><div class="card-top"><img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" /><div><div class="card-title">TPQ DIINUL KARIIM</div><div class="card-sub">${escapeHtml(activeSheet)}</div></div></div><div style="margin-top:10px;"><div style="font-weight:700;font-size:1.05rem;">${escapeHtml(st.nama)}</div><div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div></div><div class="barcode-box"><svg class="bc-target" data-code="${escapeHtml(kode || "TPQ")}" id="${idSuffix}"></svg></div></div><div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div><div class="id-card back"><div class="card-top"><img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" /><div><div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div><div class="card-sub">Panduan Santri</div></div></div><ol class="back-list"><li>Hadir tepat waktu dan membawa kartu barcode saat mengaji.</li><li>Berpakaian rapi, sopan, dan menutup aurat.</li><li>Menjaga adab, kebersihan, dan ketenangan di ruang belajar.</li><li>Jika berhalangan hadir, sampaikan izin/sakit kepada pembina atau lewat Link Izin.</li></ol></div></div>`;
     }
 
     function addElementFittedToPdfPage(pdf, canvas, margin = 12) {
-      const pageW = pdf.internal.pageSize.getWidth();
-      const pageH = pdf.internal.pageSize.getHeight();
-      const maxW = pageW - margin * 2;
-      const maxH = pageH - margin * 2;
-
-      let drawW = maxW;
-      let drawH = (canvas.height * drawW) / canvas.width;
-      if (drawH > maxH) {
-        drawH = maxH;
-        drawW = (canvas.width * drawH) / canvas.height;
-      }
-
-      const x = (pageW - drawW) / 2;
-      const y = (pageH - drawH) / 2;
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, y, drawW, drawH);
+      const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+      let drawW = pageW - margin * 2, drawH = (canvas.height * drawW) / canvas.width;
+      if (drawH > pageH - margin * 2) { drawH = pageH - margin * 2; drawW = (canvas.width * drawH) / canvas.height; }
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH);
     }
 
     async function downloadPdfSingle() {
       if (!activeModalSantri) return;
-      const { jsPDF } = window.jspdf || {};
-      if (!jsPDF || typeof html2canvas !== "function") {
-        showMsg(statusMsg, "Library PDF belum termuat. Coba refresh halaman.", true);
-        return;
-      }
+      const canvas = await html2canvas(singleCardSheet, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+      const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      addElementFittedToPdfPage(pdf, canvas, 12);
+      pdf.save(`Kartu_1Hal_${sanitizeFilename(activeModalSantri.nama)}.pdf`);
+    }
 
-      try {
-        btnPdfSingle.disabled = true;
-        showMsg(statusMsg, "Menyiapkan PDF kartu depan & belakang (1 halaman)...");
-        const canvas = await html2canvas(singleCardSheet, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-        addElementFittedToPdfPage(pdf, canvas, 12);
-
-        const filename = `Kartu_1Hal_${sanitizeFilename(activeModalSantri.nama)}.pdf`;
-        pdf.save(filename);
-        showMsg(statusMsg, `PDF berhasil diunduh: ${filename}`);
-      } catch (err) {
-        showMsg(statusMsg, `Gagal membuat PDF: ${err.message}`, true);
-      } finally {
-        btnPdfSingle.disabled = false;
-      }
+    async function cetakSemuaKartuKelas() {
+      const targetList = santriList.filter(isSantriAktif);
+      if (!targetList.length) return;
+      const activeSheet = sheetSelect.value;
+      printArea.innerHTML = targetList.map((st, i) => `<div class="print-page">${buildCombinedCardHtml(st, activeSheet, activeSheet, `pbc_${i}`)}</div>`).join("");
+      printArea.querySelectorAll("svg.bc-target").forEach((svg) => JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", { format: "CODE128", displayValue: true, fontSize: 13, height: 50, margin: 4 }));
+      await waitImagesReady(printArea);
+      window.print();
     }
 
     async function downloadPdfKelas() {
-      const targetList = getActiveSantriForPrint();
-      if (!targetList.length) {
-        showMsg(statusMsg, "Tidak ada santri aktif untuk diunduh.", true);
-        return;
+      const targetList = santriList.filter(isSantriAktif);
+      if (!targetList.length) return;
+      const activeSheet = sheetSelect.value;
+      const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      for (let i = 0; i < targetList.length; i++) {
+        const st = targetList[i];
+        pdfStaging.innerHTML = buildCombinedCardHtml(st, activeSheet, activeSheet, `pdfbc_${i}`);
+        JsBarcode(pdfStaging.querySelector("svg.bc-target"), st.barcode || st.idPendek || st.nama || "TPQ", { format: "CODE128", displayValue: true, fontSize: 13, height: 50, margin: 4 });
+        await waitImagesReady(pdfStaging);
+        const canvas = await html2canvas(pdfStaging.querySelector(".card-sheet"), { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+        if (i > 0) pdf.addPage();
+        addElementFittedToPdfPage(pdf, canvas, 12);
       }
-      const { jsPDF } = window.jspdf || {};
-      if (!jsPDF || typeof html2canvas !== "function") {
-        showMsg(statusMsg, "Library PDF belum termuat. Coba refresh halaman.", true);
-        return;
-      }
-
-      try {
-        btnPdfAll.disabled = true;
-        const activeSheet = sheetSelect.value;
-        const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
-        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-
-        for (let i = 0; i < targetList.length; i++) {
-          const st = targetList[i];
-          showMsg(statusMsg, `Menyiapkan PDF kelas (${i + 1}/${targetList.length}): ${st.nama}...`);
-          pdfStaging.innerHTML = buildCombinedCardHtml(st, activeSheet, pembina, `pdfbc_${i}`);
-          const svg = pdfStaging.querySelector("svg.bc-target");
-          JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
-            format: "CODE128",
-            displayValue: true,
-            fontSize: 13,
-            height: 50,
-            margin: 4
-          });
-          await waitImagesReady(pdfStaging);
-
-          const cardEl = pdfStaging.querySelector(".card-sheet");
-          const canvas = await html2canvas(cardEl, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-          if (i > 0) pdf.addPage();
-          addElementFittedToPdfPage(pdf, canvas, 12);
-        }
-
-        pdfStaging.innerHTML = "";
-        const filename = `Kartu_Santri_${sanitizeFilename(activeSheet)}.pdf`;
-        pdf.save(filename);
-        showMsg(statusMsg, `PDF kelas berhasil diunduh: ${filename}`);
-      } catch (err) {
-        pdfStaging.innerHTML = "";
-        showMsg(statusMsg, `Gagal membuat PDF kelas: ${err.message}`, true);
-      } finally {
-        btnPdfAll.disabled = false;
-      }
+      pdfStaging.innerHTML = "";
+      pdf.save(`Kartu_Santri_${sanitizeFilename(activeSheet)}.pdf`);
     }
 
     async function stopCamera() {
-      scanSessionActive = false;
-      btnStartCam.disabled = false;
-      btnStopCam.disabled = true;
-      btnSwitchCam.disabled = true;
-
-      if (html5Qr) {
-        try {
-          if (html5Qr.isScanning) {
-            await html5Qr.stop();
-          }
-          await html5Qr.clear();
-        } catch (_) {}
-      }
-
-      const readerEl = document.getElementById("reader");
-      if (readerEl) readerEl.style.display = "none";
+      scanSessionActive = false; btnStartCam.disabled = false; btnStopCam.disabled = true; btnSwitchCam.disabled = true;
+      if (html5Qr) { try { if (html5Qr.isScanning) await html5Qr.stop(); await html5Qr.clear(); } catch (_) {} }
+      document.getElementById("reader").style.display = "none";
       isCameraStarting = false;
     }
 
     async function handleSingleBarcodeScan(decodedText, sumber = "kamera") {
       const code = String(decodedText || "").trim();
-      if (!code) return;
-
-      if (isScanLocked || isSavingAbsensi) return;
+      if (!code || isScanLocked || isSavingAbsensi) return;
       if (sumber === "kamera" && !scanSessionActive) return;
-
-      const now = Date.now();
-      const todayKey = getTodayKey(code);
-
+      const now = Date.now(), todayKey = getTodayKey(code);
       if (scannedTodaySet.has(todayKey)) {
         isScanLocked = true;
-        if (!autoContinueCheck.checked && sumber === "kamera") {
-          await stopCamera();
-        }
-        showMsg(camMsg, `Sudah absen hari ini: ${code} (diblokir agar tidak dobel)`, true);
-        if (autoContinueCheck.checked && sumber === "kamera") {
-          clearTimeout(cooldownTimer);
-          cooldownTimer = setTimeout(() => { isScanLocked = false; }, 3000);
-        }
+        if (!autoContinueCheck.checked && sumber === "kamera") await stopCamera();
+        showMsg(camMsg, `Sudah absen hari ini: ${code}`, true);
         return;
       }
+      if (code === lastScanText && now - lastScanTime < 10000) return;
 
-      if (code === lastScanText && now - lastScanTime < 10000) {
-        return;
-      }
-
-      isScanLocked = true;
-      scanSessionActive = false;
-      lastScanText = code;
-      lastScanTime = now;
-      manualCode.value = code;
-
+      isScanLocked = true; scanSessionActive = false; lastScanText = code; lastScanTime = now; manualCode.value = code;
       playScanFeedback();
-      showMsg(camMsg, `Terbaca 1x: ${code} — mematikan kamera & menyimpan...`);
-
-      if (sumber === "kamera") {
-        await stopCamera();
-      }
-
+      if (sumber === "kamera") await stopCamera();
       const result = await simpanAbsensi(code, statusSelect.value || "Hadir", sumber);
       if (result && result.sukses) {
         scannedTodaySet.add(todayKey);
-        showMsg(camMsg, `Terbaca & tercatat (1x): ${code} (${statusSelect.value || "Hadir"})`);
+        showMsg(camMsg, `Terbaca & tercatat (1x): ${code}`);
       } else {
-        showMsg(camMsg, `Gagal mencatat ${code}: ${(result && result.pesan) || "Error"}`, true);
+        showMsg(camMsg, `Gagal mencatat ${code}: ${result?.pesan || "Error"}`, true);
       }
-
       if (autoContinueCheck.checked && sumber === "kamera") {
         clearTimeout(cooldownTimer);
-        cooldownTimer = setTimeout(() => {
-          isScanLocked = false;
-          startCamera(currentCamIdx);
-        }, 2500);
+        cooldownTimer = setTimeout(() => { isScanLocked = false; startCamera(currentCamIdx); }, 2500);
       }
     }
 
     async function startCamera(preferredIdx = null) {
       if (isCameraStarting) return;
-      isCameraStarting = true;
-      clearTimeout(cooldownTimer);
-      isScanLocked = false;
-      clearMsg(camMsg);
-
-      const readerEl = document.getElementById("reader");
-      readerEl.style.display = "block";
-
+      isCameraStarting = true; clearTimeout(cooldownTimer); isScanLocked = false; clearMsg(camMsg);
+      const readerEl = document.getElementById("reader"); readerEl.style.display = "block";
       try {
-        if (!html5Qr) {
-          html5Qr = new Html5Qrcode("reader");
-        }
-        if (html5Qr.isScanning) {
-          await html5Qr.stop();
-        }
-
-        if (!cameras.length) {
-          cameras = await Html5Qrcode.getCameras();
-        }
-        if (!cameras.length) {
-          throw new Error("Kamera tidak terdeteksi di perangkat.");
-        }
-
-        if (typeof preferredIdx === "number") {
-          currentCamIdx = (preferredIdx + cameras.length) % cameras.length;
-        }
-        const camId = cameras[currentCamIdx].id;
-
+        if (!html5Qr) html5Qr = new Html5Qrcode("reader");
+        if (html5Qr.isScanning) await html5Qr.stop();
+        if (!cameras.length) cameras = await Html5Qrcode.getCameras();
+        if (typeof preferredIdx === "number") currentCamIdx = (preferredIdx + cameras.length) % cameras.length;
         scanSessionActive = true;
-        await html5Qr.start(
-          camId,
-          { fps: 8, qrbox: { width: 250, height: 140 } },
-          (decodedText) => {
-            if (!scanSessionActive || isScanLocked) return;
-            handleSingleBarcodeScan(decodedText, "kamera");
-          },
-          () => {}
-        );
-
-        btnStartCam.disabled = true;
-        btnStopCam.disabled = false;
-        btnSwitchCam.disabled = cameras.length < 2;
+        await html5Qr.start(cameras[currentCamIdx].id, { fps: 8, qrbox: { width: 250, height: 140 } }, (txt) => handleSingleBarcodeScan(txt, "kamera"), () => {});
+        btnStartCam.disabled = true; btnStopCam.disabled = false; btnSwitchCam.disabled = cameras.length < 2;
       } catch (err) {
-        scanSessionActive = false;
-        readerEl.style.display = "none";
+        scanSessionActive = false; readerEl.style.display = "none";
         showMsg(camMsg, `Gagal membuka kamera: ${err.message}`, true);
-      } finally {
-        isCameraStarting = false;
-      }
+      } finally { isCameraStarting = false; }
     }
 
     btnStartCam.addEventListener("click", () => startCamera(currentCamIdx));
     btnSwitchCam.addEventListener("click", () => startCamera(currentCamIdx + 1));
-    btnStopCam.addEventListener("click", async () => {
-      clearTimeout(cooldownTimer);
-      isScanLocked = false;
-      await stopCamera();
-    });
-
+    btnStopCam.addEventListener("click", async () => { clearTimeout(cooldownTimer); isScanLocked = false; await stopCamera(); });
     photoInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       try {
         if (!html5QrFile) html5QrFile = new Html5Qrcode("readerFile");
-        const decoded = await html5QrFile.scanFile(file, true);
-        await handleSingleBarcodeScan(decoded, "foto");
-      } catch (err) {
-        showMsg(camMsg, `Barcode pada foto tidak terbaca: ${err.message}`, true);
-      } finally {
-        photoInput.value = "";
-      }
+        await handleSingleBarcodeScan(await html5QrFile.scanFile(file, true), "foto");
+      } catch (err) { showMsg(camMsg, `Barcode pada foto tidak terbaca: ${err.message}`, true); }
+      finally { photoInput.value = ""; }
     });
 
     btnSave.addEventListener("click", async () => {
@@ -1220,22 +1427,10 @@
       manualCode.value = kode;
       await simpanAbsensi(kode, statusSelect.value || "Hadir", "manual");
     });
+    santriSelect.addEventListener("change", () => { if (santriSelect.value) manualCode.value = santriSelect.value; });
+    manualCode.addEventListener("keydown", async (e) => { if (e.key === "Enter") { e.preventDefault(); await simpanAbsensi(manualCode.value, statusSelect.value || "Hadir", "usb"); } });
 
-    santriSelect.addEventListener("change", () => {
-      if (santriSelect.value) manualCode.value = santriSelect.value;
-    });
-
-    manualCode.addEventListener("keydown", async (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        await simpanAbsensi(manualCode.value, statusSelect.value || "Hadir", "usb");
-      }
-    });
-
-    sheetSelect.addEventListener("change", () => {
-      scannedTodaySet.clear();
-      loadInitData(sheetSelect.value);
-    });
+    sheetSelect.addEventListener("change", () => { scannedTodaySet.clear(); loadInitData(sheetSelect.value); });
     btnRefresh.addEventListener("click", () => loadInitData(sheetSelect.value));
     btnConnect.addEventListener("click", () => loadInitData(sheetSelect.value));
     searchSantri.addEventListener("input", renderTabelSantri);
@@ -1243,31 +1438,17 @@
 
     btnCopyLink.addEventListener("click", async () => {
       const izinUrl = `${getExecUrl()}?page=izin&sheet=${encodeURIComponent(sheetSelect.value)}`;
-      try {
-        await navigator.clipboard.writeText(izinUrl);
-        showMsg(statusMsg, `Link izin disalin: ${izinUrl}`);
-      } catch (_) {
-        prompt("Salin link izin berikut:", izinUrl);
-      }
+      try { await navigator.clipboard.writeText(izinUrl); showMsg(statusMsg, `Link izin disalin: ${izinUrl}`); }
+      catch (_) { prompt("Salin link izin berikut:", izinUrl); }
     });
 
     btnCloseModal.addEventListener("click", () => barcodeModal.classList.add("hidden"));
-    barcodeModal.addEventListener("click", (e) => {
-      if (e.target === barcodeModal) barcodeModal.classList.add("hidden");
-    });
+    barcodeModal.addEventListener("click", (e) => { if (e.target === barcodeModal) barcodeModal.classList.add("hidden"); });
     btnPrintSingle.addEventListener("click", () => {
       if (!activeModalSantri) return;
       const activeSheet = sheetSelect.value;
-      const pembina = (pembinaMap[activeSheet] && pembinaMap[activeSheet].nama) || activeSheet;
-      printArea.innerHTML = `<div class="print-page">${buildCombinedCardHtml(activeModalSantri, activeSheet, pembina, "single_pbc")}</div>`;
-      const svg = printArea.querySelector("svg.bc-target");
-      JsBarcode(svg, svg.getAttribute("data-code") || "TPQ", {
-        format: "CODE128",
-        displayValue: true,
-        fontSize: 13,
-        height: 50,
-        margin: 4
-      });
+      printArea.innerHTML = `<div class="print-page">${buildCombinedCardHtml(activeModalSantri, activeSheet, activeSheet, "single_pbc")}</div>`;
+      JsBarcode(printArea.querySelector("svg.bc-target"), activeModalSantri.barcode || activeModalSantri.idPendek || activeModalSantri.nama || "TPQ", { format: "CODE128", displayValue: true, fontSize: 13, height: 50, margin: 4 });
       window.print();
     });
     btnPdfSingle.addEventListener("click", downloadPdfSingle);
@@ -1275,11 +1456,10 @@
     btnPdfAll.addEventListener("click", downloadPdfKelas);
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
+    initChecklists();
     loadInitData();
   </script>
 </body>

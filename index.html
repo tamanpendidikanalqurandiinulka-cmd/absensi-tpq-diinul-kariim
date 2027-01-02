@@ -164,7 +164,7 @@
       color: var(--ink);
     }
     textarea { width: 100%; min-height: 76px; resize: vertical; }
-    input[type="text"], input[type="url"], input[type="date"], input[type="number"], select {
+    input[type="text"], input[type="url"], input[type="date"], input[type="number"], input[type="month"], select {
       flex: 1 1 170px;
       min-width: 0;
     }
@@ -275,27 +275,61 @@
       cursor: pointer;
     }
 
-    .raport-box {
-      border: 2px solid var(--primary);
-      border-radius: 14px;
-      padding: 18px;
-      background: #fff;
-      margin-top: 12px;
+    /* Format Raport Resmi TPQ */
+    .raport-sheet {
+      border: 2px solid #0f3d39;
+      border-radius: 8px;
+      padding: 22px;
+      background: #ffffff;
+      margin-top: 14px;
     }
-    .raport-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+    .raport-kop {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      border-bottom: 3px double #0f3d39;
+      padding-bottom: 12px;
     }
-    .raport-stat {
+    .raport-kop img {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      object-fit: cover;
+    }
+    .raport-kop-title { margin: 0; font-size: 1.15rem; color: #0f3d39; letter-spacing: 0.03em; }
+    .raport-kop-sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .raport-identitas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 6px 18px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+    .raport-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+    .raport-table th, .raport-table td {
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      white-space: normal;
+    }
+    .raport-table th { background: #f1f5f9; color: #0f172a; }
+    .raport-catatan {
+      margin-top: 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
       padding: 10px 12px;
       background: #f8fafc;
+      font-size: 0.88rem;
     }
-    .raport-stat small { color: var(--muted); display: block; }
-    .raport-stat strong { font-size: 1.05rem; }
+    .raport-ttd {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+    .ttd-space { height: 58px; }
 
     .modal {
       position: fixed;
@@ -373,7 +407,7 @@
       position: fixed;
       left: -99999px;
       top: 0;
-      width: 560px;
+      width: 760px;
       background: #ffffff;
       padding: 12px;
       z-index: -1;
@@ -412,7 +446,7 @@
       <button class="nav-btn" type="button" data-page="harian">Penilaian Harian</button>
       <button class="nav-btn" type="button" data-page="mingguan">Penilaian Mingguan</button>
       <button class="nav-btn" type="button" data-page="triwulan">Ujian Pertriwulan</button>
-      <button class="nav-btn" type="button" data-page="raport">Raport Bulanan</button>
+      <button class="nav-btn" type="button" data-page="raport">Raport Santri</button>
       <button class="nav-btn" type="button" data-page="rekap">Rekap &amp; Export</button>
     </aside>
 
@@ -652,7 +686,7 @@
         <section id="page-triwulan" class="page-section hidden">
           <div class="card">
             <h2>Penilaian Ujian Pertriwulan</h2>
-            <p class="sub">Nilai ujian semester/triwulan (0–100) untuk bacaan Iqra/Al-Quran, hafalan surah, tajwid, dan praktik sholat/wudhu.</p>
+            <p class="sub">Nilai ujian pertriwulan (0–100) untuk bacaan Iqra/Al-Quran, hafalan surah, tajwid, dan praktik sholat/wudhu.</p>
             <div class="row">
               <select id="triwulanPeriode">
                 <option value="Triwulan 1 (Jan–Mar 2027)">Triwulan 1 (Jan–Mar 2027)</option>
@@ -691,47 +725,76 @@
           </div>
         </section>
 
-        <!-- HALAMAN 5: RAPORT BULANAN -->
+        <!-- HALAMAN 5: RAPORT SANTRI (FORMAT RAPORT UMUM) -->
         <section id="page-raport" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <div>
-                <h2>Cetak Raport Bulanan Santri</h2>
-                <p class="sub">Gabungan kehadiran, penilaian harian, evaluasi mingguan, dan ujian triwulan.</p>
-              </div>
+              <h2>Raport Santri</h2>
               <div class="row" style="margin-top:0;">
-                <input id="raportBulan" type="month" value="2027-01" />
+                <select id="raportPeriode">
+                  <option value="Semester / Triwulan Berjalan">Semester / Triwulan Berjalan</option>
+                  <option value="Triwulan 1 (Jan–Mar 2027)">Triwulan 1 (Jan–Mar 2027)</option>
+                  <option value="Triwulan 2 (Apr–Jun 2027)">Triwulan 2 (Apr–Jun 2027)</option>
+                  <option value="Triwulan 3 (Jul–Sep 2027)">Triwulan 3 (Jul–Sep 2027)</option>
+                  <option value="Triwulan 4 (Okt–Des 2027)">Triwulan 4 (Okt–Des 2027)</option>
+                </select>
                 <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
                 <button id="btnPrintRaport" class="sec" type="button">Cetak Raport</button>
                 <button id="btnPdfRaport" type="button">Download PDF Raport</button>
               </div>
             </div>
 
-            <div id="raportPreview" class="raport-box">
-              <div class="row-between">
+            <div id="raportPreview" class="raport-sheet">
+              <div class="raport-kop">
+                <img id="raportLogo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
                 <div>
-                  <h3 style="margin:0;">RAPORT SANTRI TPQ DIINUL KARIIM</h3>
-                  <div id="raportMeta" class="sub">Pilih santri untuk melihat preview raport.</div>
+                  <h3 class="raport-kop-title">LAPORAN HASIL BELAJAR SANTRI (RAPORT)</h3>
+                  <div class="raport-kop-sub">TPQ Diinul Kariim • Tahun Ajaran 2027</div>
                 </div>
-                <span id="raportPredikatBadge" class="badge lulus">-</span>
               </div>
 
-              <div class="raport-grid">
-                <div class="raport-stat"><small>Kehadiran (H / I / S / A)</small><strong id="rpAbsen">-</strong></div>
-                <div class="raport-stat"><small>Setoran Harian</small><strong id="rpHarian">-</strong></div>
-                <div class="raport-stat"><small>Evaluasi Mingguan</small><strong id="rpMingguan">-</strong></div>
-                <div class="raport-stat"><small>Rata-rata Ujian Triwulan</small><strong id="rpTriwulan">-</strong></div>
+              <div class="raport-identitas">
+                <div><strong>Nama Santri:</strong> <span id="rpNama">-</span></div>
+                <div><strong>ID / Kelas:</strong> <span id="rpIdKelas">-</span></div>
+                <div><strong>Periode:</strong> <span id="rpPeriode">-</span></div>
+                <div><strong>Predikat Akhir:</strong> <span id="rpPredikat">-</span></div>
               </div>
 
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Aspek Penilaian</th><th>Capaian / Keterangan</th></tr>
-                  </thead>
-                  <tbody id="raportDetailBody">
-                    <tr><td colspan="2">Belum ada data terpilih.</td></tr>
-                  </tbody>
-                </table>
+              <table class="raport-table">
+                <thead>
+                  <tr>
+                    <th style="width:6%;">No</th>
+                    <th style="width:34%;">Aspek Penilaian</th>
+                    <th style="width:16%;">Nilai / Capaian</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="raportDetailBody">
+                  <tr><td colspan="4">Pilih santri untuk menampilkan raport.</td></tr>
+                </tbody>
+              </table>
+
+              <div class="raport-catatan">
+                <strong>Catatan Pembina / Wali Kelas:</strong>
+                <div id="rpCatatan" style="margin-top:4px;">-</div>
+              </div>
+
+              <div class="raport-ttd">
+                <div>
+                  <div>Orang Tua / Wali Santri</div>
+                  <div class="ttd-space"></div>
+                  <div>( ___________________ )</div>
+                </div>
+                <div>
+                  <div>Pembina / Wali Kelas</div>
+                  <div class="ttd-space"></div>
+                  <div>( ___________________ )</div>
+                </div>
+                <div>
+                  <div>Kepala TPQ Diinul Kariim</div>
+                  <div class="ttd-space"></div>
+                  <div>( ___________________ )</div>
+                </div>
               </div>
             </div>
           </div>
@@ -741,10 +804,8 @@
         <section id="page-rekap" class="page-section hidden">
           <div class="card">
             <h2>Rekap Gabungan &amp; Export</h2>
-            <p class="sub">Unduh data penilaian ke CSV, kirim batch ke Apps Script, atau kirim laporan ke grup orang tua santri.</p>
             <div class="row">
               <button id="btnExportCsv" type="button">Download CSV Penilaian</button>
-              <button id="btnSyncPenilaian" class="sec" type="button">Kirim Batch ke Apps Script</button>
               <button id="btnCopyGroupReport" class="wa" type="button">Salin Laporan Grup WA</button>
               <button id="btnOpenWaGroup" class="wa" type="button">Buka WhatsApp Grup</button>
               <button id="btnHapusNilaiKelas" class="warn" type="button">Hapus Nilai Lokal Kelas Ini</button>
@@ -895,7 +956,7 @@
       harian: "Penilaian Harian",
       mingguan: "Penilaian Mingguan",
       triwulan: "Ujian Pertriwulan",
-      raport: "Raport Bulanan",
+      raport: "Raport Santri",
       rekap: "Rekap & Export"
     };
 
@@ -1048,6 +1109,7 @@
 
         currentLogoSrc = data.logoDataUrl && String(data.logoDataUrl).startsWith("data:image/") ? data.logoDataUrl : FALLBACK_LOGO;
         logoImg.src = currentLogoSrc;
+        document.getElementById("raportLogo").src = currentLogoSrc;
         document.getElementById("cardLogoFront").src = currentLogoSrc;
         document.getElementById("cardLogoBack").src = currentLogoSrc;
 
@@ -1279,24 +1341,24 @@
         </tr>`).join("");
     }
 
-    // Raport Bulanan
+    // Raport Santri (Format Raport Umum)
     document.getElementById("raportSantriSelect").addEventListener("change", renderRaportPreview);
-    document.getElementById("raportBulan").addEventListener("change", renderRaportPreview);
+    document.getElementById("raportPeriode").addEventListener("change", renderRaportPreview);
 
     function renderRaportPreview() {
       const sel = document.getElementById("raportSantriSelect");
       const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
-      const bulan = document.getElementById("raportBulan").value || "-";
+      const periode = document.getElementById("raportPeriode").value || "-";
       const st = santriList.find((s) => s.nama === nama);
       const store = getPenilaianStorage();
 
       if (!st) {
-        document.getElementById("raportMeta").textContent = "Pilih santri untuk melihat preview raport.";
-        document.getElementById("rpAbsen").textContent = "-";
-        document.getElementById("rpHarian").textContent = "-";
-        document.getElementById("rpMingguan").textContent = "-";
-        document.getElementById("rpTriwulan").textContent = "-";
-        document.getElementById("raportDetailBody").innerHTML = '<tr><td colspan="2">Belum ada data terpilih.</td></tr>';
+        document.getElementById("rpNama").textContent = "-";
+        document.getElementById("rpIdKelas").textContent = `- / ${sheetSelect.value}`;
+        document.getElementById("rpPeriode").textContent = periode;
+        document.getElementById("rpPredikat").textContent = "-";
+        document.getElementById("rpCatatan").textContent = "-";
+        document.getElementById("raportDetailBody").innerHTML = '<tr><td colspan="4">Pilih santri untuk menampilkan raport.</td></tr>';
         return;
       }
 
@@ -1304,32 +1366,31 @@
       const mList = store.mingguan.filter((m) => m.nama === nama);
       const tList = store.triwulan.filter((t) => t.nama === nama);
       const surahSet = new Set(hList.flatMap((h) => h.surah || []));
-      const avgTriwulan = tList.length
-        ? (tList.reduce((acc, t) => acc + Number(t.rata || 0), 0) / tList.length).toFixed(1)
-        : "-";
+      const tLatest = tList[0];
 
-      document.getElementById("raportMeta").textContent = `Santri: ${st.nama} | Kelas: ${sheetSelect.value} | Bulan: ${bulan}`;
-      document.getElementById("rpAbsen").textContent = `${st.hadir ?? 0} / ${st.izin ?? 0} / ${st.sakit ?? 0} / ${st.alpa ?? 0}`;
-      document.getElementById("rpHarian").textContent = `${hList.length} setoran`;
-      document.getElementById("rpMingguan").textContent = `${mList.length} evaluasi`;
-      document.getElementById("rpTriwulan").textContent = String(avgTriwulan);
-      document.getElementById("raportPredikatBadge").textContent = tList[0]?.predikat || "Aktif";
+      document.getElementById("rpNama").textContent = st.nama;
+      document.getElementById("rpIdKelas").textContent = `${st.idPendek || "-"} / ${sheetSelect.value}`;
+      document.getElementById("rpPeriode").textContent = periode;
+      document.getElementById("rpPredikat").textContent = tLatest?.predikat || (mList[0]?.predikat || "Aktif");
+      document.getElementById("rpCatatan").textContent = tLatest?.catatan || mList[0]?.catatan || hList[0]?.catatan || "Pertahankan semangat mengaji dan murojaah di rumah.";
 
-      const iqraTerakhir = hList[0]?.iqra || "-";
-      const sholatTerakhir = hList[0] ? `${hList[0].sholatNilai} (${hList[0].sholat.length}/13)` : "-";
-      const catatanTerakhir = tList[0]?.catatan || mList[0]?.catatan || hList[0]?.catatan || "-";
+      const rows = [
+        ["1", "Bacaan Iqra / Al-Quran", hList[0]?.iqra || "-", tLatest ? `Nilai Ujian: ${tLatest.bacaan}` : `${hList.length} setoran harian`],
+        ["2", "Hafalan Surah Pendek", `${surahSet.size} surah`, tLatest ? `Nilai Ujian: ${tLatest.hafalan}` : (Array.from(surahSet).slice(0, 5).join(", ") || "-")],
+        ["3", "Tajwid & Makhraj", tLatest ? String(tLatest.tajwid) : "-", tLatest ? "Evaluasi ujian triwulan" : "Dalam pembinaan"],
+        ["4", "Praktik Wudhu & Bacaan Sholat", hList[0] ? `${hList[0].sholatNilai} (${hList[0].sholat.length}/13)` : "-", tLatest ? `Nilai Ujian: ${tLatest.sholat}` : "-"],
+        ["5", "Evaluasi Mingguan", `${mList.length} kali`, mList[0]?.predikat || "-"],
+        ["6", "Kehadiran", `H:${st.hadir ?? 0} I:${st.izin ?? 0} S:${st.sakit ?? 0} A:${st.alpa ?? 0}`, `Status Santri: ${isSantriAktif(st) ? "Aktif" : "Nonaktif"}`]
+      ];
 
-      document.getElementById("raportDetailBody").innerHTML = `
-        <tr><td>Bacaan Iqra / Al-Quran Terakhir</td><td>${escapeHtml(iqraTerakhir)}</td></tr>
-        <tr><td>Hafalan Surah Pendek Tuntas</td><td>${surahSet.size} surah (${escapeHtml(Array.from(surahSet).slice(0, 8).join(", ") || "-")})</td></tr>
-        <tr><td>Praktik Wudhu &amp; Bacaan Sholat</td><td>${escapeHtml(sholatTerakhir)}</td></tr>
-        <tr><td>Catatan Pembina / Penguji</td><td>${escapeHtml(catatanTerakhir)}</td></tr>
-      `;
+      document.getElementById("raportDetailBody").innerHTML = rows.map((r) =>
+        `<tr><td>${r[0]}</td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td><td>${escapeHtml(r[3])}</td></tr>`
+      ).join("");
     }
 
     document.getElementById("btnPrintRaport").addEventListener("click", () => {
       const box = document.getElementById("raportPreview");
-      printArea.innerHTML = `<div class="print-page"><div style="width:100%;max-width:720px;">${box.outerHTML}</div></div>`;
+      printArea.innerHTML = `<div class="print-page"><div style="width:100%;max-width:760px;">${box.outerHTML}</div></div>`;
       window.print();
     });
 
@@ -1339,21 +1400,20 @@
       const canvas = await html2canvas(box, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
       const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       addElementFittedToPdfPage(pdf, canvas, 12);
-      pdf.save(`Raport_${sanitizeFilename(nama)}_${document.getElementById("raportBulan").value || "2027"}.pdf`);
+      pdf.save(`Raport_${sanitizeFilename(nama)}.pdf`);
     });
 
-    // Rekap, Batch Apps Script & Laporan Grup WA
+    // Rekap & Export
     function buildGroupReportText() {
       const store = getPenilaianStorage();
       const aktif = santriList.filter(isSantriAktif);
       const totalHadir = aktif.reduce((s, x) => s + Number(x.hadir || 0), 0);
-      const lines = [
-        `Assalamu'alaikum Ayah/Bunda, berikut laporan ringkas kelas *${sheetSelect.value}* (TPQ Diinul Kariim):`,
+      return [
+        `Assalamu'alaikum Ayah/Bunda, laporan ringkas kelas *${sheetSelect.value}* (TPQ Diinul Kariim):`,
         `- Santri Aktif: ${aktif.length} | Total Hadir: ${totalHadir}`,
-        `- Setoran Harian Tercatat: ${store.harian.length} | Evaluasi Mingguan: ${store.mingguan.length} | Ujian Triwulan: ${store.triwulan.length}`,
+        `- Setoran Harian: ${store.harian.length} | Evaluasi Mingguan: ${store.mingguan.length} | Ujian Triwulan: ${store.triwulan.length}`,
         `Link Izin: ${getExecUrl()}?page=izin&sheet=${encodeURIComponent(sheetSelect.value)}`
-      ];
-      return lines.join("\n");
+      ].join("\n");
     }
 
     function renderRekapTable() {
@@ -1390,28 +1450,6 @@
       a.download = `Penilaian_${sanitizeFilename(sheetSelect.value)}.csv`;
       a.click();
       showMsg(document.getElementById("rekapMsg"), "CSV penilaian berhasil diunduh.");
-    });
-
-    document.getElementById("btnSyncPenilaian").addEventListener("click", async () => {
-      const store = getPenilaianStorage();
-      const payload = {
-        action: "simpanPenilaian",
-        namaSheet: sheetSelect.value,
-        harian: store.harian,
-        mingguan: store.mingguan,
-        triwulan: store.triwulan
-      };
-      try {
-        const res = await fetch(getExecUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        showMsg(document.getElementById("rekapMsg"), data.pesan || "Batch penilaian (harian, mingguan, triwulan) berhasil dikirim.", !data.sukses);
-      } catch (err) {
-        showMsg(document.getElementById("rekapMsg"), `Gagal kirim ke Apps Script: ${err.message} (data tetap tersimpan di lokal)`, true);
-      }
     });
 
     document.getElementById("btnCopyGroupReport").addEventListener("click", async () => {

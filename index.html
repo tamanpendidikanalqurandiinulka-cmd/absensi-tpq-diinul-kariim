@@ -715,7 +715,7 @@
             <div class="row-between">
               <div>
                 <h2>Penilaian Harian Santri</h2>
-                <p class="sub">Iqra 1–6 &amp; Al-Quran, Hafalan Surah Pendek, &amp; Bacaan Sholat</p>
+                <p class="sub">Iqra 1–6 &amp; Al-Quran, Hafalan Surah Pendek, Wudhu, Sholat &amp; Dzikir</p>
               </div>
               <input id="nilaiTanggal" type="date" style="max-width:170px;" />
             </div>
@@ -758,7 +758,7 @@
               </div>
 
               <div class="sub-box">
-                <h3>Bacaan Sholat &amp; Wudhu (Niat → Salam)</h3>
+                <h3>Urutan Wudhu &amp; Bacaan Sholat</h3>
                 <div class="row" style="margin-top:0;">
                   <select id="sholatNilai">
                     <option value="Sangat Baik">Sangat Baik</option>
@@ -768,6 +768,11 @@
                 </div>
                 <div id="sholatChecklist" class="checklist"></div>
               </div>
+            </div>
+
+            <div class="sub-box" style="margin-top:12px;">
+              <h3>Dzikir Sesudah Sholat</h3>
+              <div id="dzikirChecklist" class="checklist"></div>
             </div>
 
             <div class="row">
@@ -787,7 +792,7 @@
                 <thead>
                   <tr>
                     <th>Tanggal</th><th>Santri</th><th>Iqra / Al-Quran</th><th>Surah Terhafal</th>
-                    <th>Sholat/Wudhu</th><th>Catatan</th><th>Aksi</th>
+                    <th>Sholat / Dzikir</th><th>Catatan</th><th>Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="harianBody"><tr><td colspan="7">Belum ada penilaian harian.</td></tr></tbody>
@@ -1199,10 +1204,27 @@
     ];
 
     const SHOLAT_ITEMS = [
-      "Niat Sholat", "Wudhu", "Doa Sesudah Wudhu", "Takbiratul Ihram",
-      "Doa Iftitah", "Al-Fatihah", "Ruku & Tasbih", "I'tidal",
-      "Sujud & Tasbih", "Duduk Antara 2 Sujud", "Tasyahud Awal",
-      "Tasyahud Akhir & Shalawat", "Salam"
+      "Niat Sholat",
+      "Niat Wudhu",
+      "Doa Sesudah Wudhu",
+      "Takbiratul Ihram",
+      "Doa Iftitah",
+      "Al-Fatihah",
+      "Ruku & Tasbih",
+      "I'tidal",
+      "Sujud & Tasbih",
+      "Duduk Antara 2 Sujud",
+      "Tasyahud Awal",
+      "Tasyahud Akhir & Shalawat",
+      "Doa Sebelum Salam",
+      "Bacaan Salam"
+    ];
+
+    const DZIKIR_ITEMS = [
+      "Istighfar",
+      "Allahumma Antas-Salam",
+      "Tasbih, Tahmid & Takbir (33x)",
+      "Doa & Ayat Kursi"
     ];
 
     const apiUrlEl = document.getElementById("apiUrl");
@@ -1325,6 +1347,9 @@
       ).join("");
       document.getElementById("sholatChecklist").innerHTML = SHOLAT_ITEMS.map((item) =>
         `<label><input type="checkbox" class="sholat-cb" value="${escapeHtml(item)}" /><span>${escapeHtml(item)}</span></label>`
+      ).join("");
+      document.getElementById("dzikirChecklist").innerHTML = DZIKIR_ITEMS.map((item) =>
+        `<label><input type="checkbox" class="dzikir-cb" value="${escapeHtml(item)}" /><span>${escapeHtml(item)}</span></label>`
       ).join("");
       document.getElementById("nilaiTanggal").value = new Date().toISOString().slice(0, 10);
     }
@@ -1549,6 +1574,7 @@
 
       const surah = Array.from(document.querySelectorAll(".surah-cb:checked")).map((c) => c.value);
       const sholat = Array.from(document.querySelectorAll(".sholat-cb:checked")).map((c) => c.value);
+      const dzikir = Array.from(document.querySelectorAll(".dzikir-cb:checked")).map((c) => c.value);
 
       const store = getPenilaianStorage();
       store.harian.unshift({
@@ -1562,6 +1588,7 @@
         surah,
         sholatNilai: document.getElementById("sholatNilai").value,
         sholat,
+        dzikir,
         catatan: document.getElementById("catatanHarian").value.trim()
       });
       savePenilaianStorage(store);
@@ -1570,7 +1597,7 @@
     });
 
     document.getElementById("btnResetHarian").addEventListener("click", () => {
-      document.querySelectorAll(".surah-cb, .sholat-cb").forEach((c) => (c.checked = false));
+      document.querySelectorAll(".surah-cb, .sholat-cb, .dzikir-cb").forEach((c) => (c.checked = false));
       document.getElementById("iqraHalaman").value = "";
       document.getElementById("catatanHarian").value = "";
       clearMsg(document.getElementById("harianMsg"));
@@ -1583,14 +1610,17 @@
         body.innerHTML = '<tr><td colspan="7">Belum ada penilaian harian.</td></tr>';
         return;
       }
-      body.innerHTML = store.harian.map((row) => `
+      body.innerHTML = store.harian.map((row) => {
+        const dCount = (row.dzikir || []).length;
+        return `
         <tr>
           <td>${escapeHtml(row.tanggal)}</td><td>${escapeHtml(row.nama)}</td><td>${escapeHtml(row.iqra)}</td>
           <td>${escapeHtml(row.surah.length ? `${row.surah.length} surah (${row.surahStatus})` : row.surahStatus)}</td>
-          <td>${escapeHtml(`${row.sholatNilai} (${row.sholat.length}/13)`)}</td>
+          <td>${escapeHtml(`${row.sholatNilai} • Sholat ${row.sholat.length}/${SHOLAT_ITEMS.length} • Dzikir ${dCount}/${DZIKIR_ITEMS.length}`)}</td>
           <td>${escapeHtml(row.catatan || "-")}</td>
           <td><button class="warn sm" type="button" onclick="hapusHarian(${row.id})">Hapus</button></td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
     }
 
     window.hapusHarian = function(id) {
@@ -1688,6 +1718,7 @@
       const mLatest = mList[0] || null;
 
       const surahSet = new Set(hList.flatMap((h) => h.surah || []));
+      const dzikirCount = hLatest ? (hLatest.dzikir || []).length : 0;
       const hadir = Number(st.hadir ?? 0);
       const alpa = Number(st.alpa ?? 0);
 
@@ -1720,9 +1751,11 @@
         },
         {
           no: 4,
-          mapel: "Doa Harian & Bacaan Shalat",
+          mapel: "Doa Harian, Wudhu, Shalat & Dzikir",
           nilai: tLatest ? tLatest.sholat : null,
-          desc: hLatest ? `${hLatest.sholatNilai} (${hLatest.sholat.length}/13 urutan).` : "Belum ada data bacaan shalat/wudhu."
+          desc: hLatest
+            ? `${hLatest.sholatNilai} • Sholat ${hLatest.sholat.length}/${SHOLAT_ITEMS.length} • Dzikir ${dzikirCount}/${DZIKIR_ITEMS.length}.`
+            : "Belum ada data wudhu, shalat & dzikir."
         },
         {
           no: 5,
@@ -1871,7 +1904,7 @@
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       const store = getPenilaianStorage();
       const rows = [["Tipe", "Periode/Tanggal", "Santri", "Ringkasan", "Detail", "Predikat", "Catatan"]];
-      store.harian.forEach((h) => rows.push(["Harian", h.tanggal, h.nama, h.iqra, (h.surah || []).join("; "), h.sholatNilai, h.catatan || ""]));
+      store.harian.forEach((h) => rows.push(["Harian", h.tanggal, h.nama, h.iqra, (h.surah || []).join("; "), `${h.sholatNilai} (Dzikir ${(h.dzikir || []).length})`, h.catatan || ""]));
       store.mingguan.forEach((m) => rows.push(["Mingguan", m.pekan, m.nama, `${m.jumlahHarian}x`, `${m.totalSurah} surah`, m.predikat, m.catatan || ""]));
       store.triwulan.forEach((t) => rows.push(["Triwulan", t.periode, t.nama, `Rata ${t.rata}`, `B:${t.bacaan} H:${t.hafalan} T:${t.tajwid} S:${t.sholat}`, t.predikat, t.catatan || ""]));
       const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");

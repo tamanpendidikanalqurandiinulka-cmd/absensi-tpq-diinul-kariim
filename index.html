@@ -810,9 +810,6 @@
               <button id="btnOpenWaGroup" class="wa" type="button">Buka WhatsApp Grup</button>
               <button id="btnHapusNilaiKelas" class="warn" type="button">Hapus Nilai Lokal Kelas Ini</button>
             </div>
-            <div class="row">
-              <textarea id="groupReportText" placeholder="Preview laporan ringkas untuk grup orang tua santri..."></textarea>
-            </div>
             <div id="rekapMsg" class="msg"></div>
             <div class="table-wrap">
               <table>
@@ -1411,15 +1408,13 @@
       return [
         `Assalamu'alaikum Ayah/Bunda, laporan ringkas kelas *${sheetSelect.value}* (TPQ Diinul Kariim):`,
         `- Santri Aktif: ${aktif.length} | Total Hadir: ${totalHadir}`,
-        `- Setoran Harian: ${store.harian.length} | Evaluasi Mingguan: ${store.mingguan.length} | Ujian Triwulan: ${store.triwulan.length}`,
-        `Link Izin: ${getExecUrl()}?page=izin&sheet=${encodeURIComponent(sheetSelect.value)}`
+        `- Setoran Harian: ${store.harian.length} | Evaluasi Mingguan: ${store.mingguan.length} | Ujian Triwulan: ${store.triwulan.length}`
       ].join("\n");
     }
 
     function renderRekapTable() {
       const store = getPenilaianStorage();
       const body = document.getElementById("rekapBody");
-      document.getElementById("groupReportText").value = buildGroupReportText();
       if (!santriList.length) {
         body.innerHTML = '<tr><td colspan="8">Memuat santri...</td></tr>';
         return;
@@ -1453,7 +1448,7 @@
     });
 
     document.getElementById("btnCopyGroupReport").addEventListener("click", async () => {
-      const text = document.getElementById("groupReportText").value || buildGroupReportText();
+      const text = buildGroupReportText();
       try {
         await navigator.clipboard.writeText(text);
         showMsg(document.getElementById("rekapMsg"), "Laporan grup orang tua disalin ke clipboard.");
@@ -1463,7 +1458,7 @@
     });
 
     document.getElementById("btnOpenWaGroup").addEventListener("click", () => {
-      const text = encodeURIComponent(document.getElementById("groupReportText").value || buildGroupReportText());
+      const text = encodeURIComponent(buildGroupReportText());
       window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
     });
 

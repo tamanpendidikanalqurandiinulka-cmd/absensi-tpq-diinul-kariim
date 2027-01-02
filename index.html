@@ -45,7 +45,7 @@
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -82,9 +82,9 @@
       color: #ecfdf5;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .nav-btn:hover { background: rgba(255,255,255,0.1); }
@@ -274,7 +274,7 @@
       cursor: pointer;
     }
 
-    /* ==================== RAPORT 3 HALAMAN A4 ==================== */
+    /* ==================== RAPORT 3 MENU (PORTRAIT A4, ANTI-MELEBAR) ==================== */
     .raport-meta-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -293,20 +293,24 @@
       font-weight: 600;
       color: var(--muted);
     }
-    .raport-preview-wrap {
+    .raport-viewport {
       margin-top: 14px;
-      overflow-x: auto;
-      padding: 12px;
+      padding: 16px;
       background: #e9ecef;
       border-radius: 12px;
-    }
-    .raport-doc {
-      font-family: "Times New Roman", Times, serif;
-      color: #111;
-      line-height: 1.45;
-      display: grid;
-      gap: 16px;
+      display: flex;
       justify-content: center;
+      overflow: hidden;
+    }
+    .raport-scale-outer {
+      position: relative;
+      width: 100%;
+      max-width: 794px;
+      overflow: hidden;
+    }
+    .raport-scale-inner {
+      transform-origin: top left;
+      width: 210mm;
     }
     .halaman-raport {
       width: 210mm;
@@ -315,6 +319,9 @@
       padding: 16mm 18mm;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
       position: relative;
+      font-family: "Times New Roman", Times, serif;
+      color: #111;
+      line-height: 1.45;
     }
     .cover-box {
       border: 3px double #1b4332;
@@ -548,8 +555,9 @@
       padding: 12px;
       z-index: -1;
     }
+    @page { size: A4 portrait; margin: 0; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; padding: 0; margin: 0; }
       .app-shell, .modal, #pdfStaging, .drawer-backdrop { display: none !important; }
       #printArea { display: block; padding: 0; }
       .print-page {
@@ -582,7 +590,13 @@
       <button class="nav-btn" type="button" data-page="harian">Penilaian Harian</button>
       <button class="nav-btn" type="button" data-page="mingguan">Penilaian Mingguan</button>
       <button class="nav-btn" type="button" data-page="triwulan">Ujian Pertriwulan</button>
-      <button class="nav-btn" type="button" data-page="raport">Raport Santri</button>
+
+      <div class="nav-group-title">Raport (3 Lembar A4)</div>
+      <button class="nav-btn" type="button" data-page="raport-cover">Raport Hal 1 (Cover)</button>
+      <button class="nav-btn" type="button" data-page="raport-identitas">Raport Hal 2 (Identitas)</button>
+      <button class="nav-btn" type="button" data-page="raport-nilai">Raport Hal 3 (Nilai)</button>
+
+      <div class="nav-group-title">Laporan</div>
       <button class="nav-btn" type="button" data-page="rekap">Rekap &amp; Export</button>
     </aside>
 
@@ -861,195 +875,231 @@
           </div>
         </section>
 
-        <!-- HALAMAN 5: RAPORT SANTRI (3 HALAMAN A4, NILAI DARI 3 MENU) -->
-        <section id="page-raport" class="page-section hidden">
+        <!-- BARIS KONTROL RAPORT BERSAMA (DIPAKAI OLEH 3 MENU RAPORT) -->
+        <div id="raportControlCard" class="card hidden">
+          <div class="row-between">
+            <div>
+              <h2>Pengaturan Raport Santri (3 Lembar Terpisah)</h2>
+              <p class="sub">Nilai otomatis tersinkron dari Penilaian Harian, Mingguan &amp; Ujian Pertriwulan.</p>
+            </div>
+            <div class="row" style="margin-top:0;">
+              <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
+              <button id="btnPrintRaport3" class="sec" type="button">Cetak 3 Lembar</button>
+              <button id="btnPdfRaport3" type="button">PDF 3 Lembar</button>
+            </div>
+          </div>
+
+          <div class="raport-meta-bar">
+            <label>Mudir / Pimpinan TPQ
+              <input id="rpInMudir" type="text" value="Muhammad Chaidir Ali" />
+            </label>
+            <label>Wali Kelas / Pembimbing
+              <input id="rpInWali" type="text" placeholder="Nama Ustaz/Ustazah" />
+            </label>
+            <label>Tanggal Terbit Raport
+              <input id="rpInTanggal" type="text" value="3 Januari 2027" />
+            </label>
+            <label>Tempat, Tanggal Lahir
+              <input id="rpInTtl" type="text" placeholder="Makassar, ..." />
+            </label>
+            <label>Jenis Kelamin
+              <input id="rpInJk" type="text" placeholder="Laki-laki / Perempuan" />
+            </label>
+            <label>Tanggal Diterima
+              <input id="rpInTglMasuk" type="text" placeholder="Tanggal Masuk" />
+            </label>
+            <label>Alamat Santri
+              <input id="rpInAlamat" type="text" placeholder="Alamat Tempat Tinggal" />
+            </label>
+            <label>Nama Ayah
+              <input id="rpInAyah" type="text" placeholder="Nama Ayah" />
+            </label>
+            <label>Nama Ibu
+              <input id="rpInIbu" type="text" placeholder="Nama Ibu" />
+            </label>
+          </div>
+        </div>
+
+        <!-- MENU RAPORT 1: COVER -->
+        <section id="page-raport-cover" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <div>
-                <h2>Raport Santri (3 Halaman A4)</h2>
-                <p class="sub">Nilai otomatis tersinkron dari Penilaian Harian, Penilaian Mingguan &amp; Ujian Pertriwulan.</p>
-              </div>
-              <div class="row" style="margin-top:0;">
-                <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
-                <button id="btnPrintRaport" class="sec" type="button">Cetak / Print</button>
-                <button id="btnPdfRaport" type="button">Download PDF</button>
-              </div>
+              <h2>Lembar 1 — Sampul (Cover) Raport</h2>
+              <button class="sec sm" type="button" onclick="printSingleRaportPage('pageCover')">Cetak Lembar 1</button>
             </div>
-
-            <div class="raport-meta-bar">
-              <label>Mudir / Pimpinan TPQ
-                <input id="rpInMudir" type="text" value="Muhammad Chaidir Ali" />
-              </label>
-              <label>Wali Kelas / Pembimbing
-                <input id="rpInWali" type="text" placeholder="Nama Ustaz/Ustazah" />
-              </label>
-              <label>Tanggal Terbit Raport
-                <input id="rpInTanggal" type="text" value="3 Januari 2027" />
-              </label>
-              <label>Tempat, Tanggal Lahir
-                <input id="rpInTtl" type="text" placeholder="Makassar, ..." />
-              </label>
-              <label>Jenis Kelamin
-                <input id="rpInJk" type="text" placeholder="Laki-laki / Perempuan" />
-              </label>
-              <label>Tanggal Diterima
-                <input id="rpInTglMasuk" type="text" placeholder="Tanggal Masuk" />
-              </label>
-              <label>Alamat Santri
-                <input id="rpInAlamat" type="text" placeholder="Alamat Tempat Tinggal" />
-              </label>
-              <label>Nama Ayah
-                <input id="rpInAyah" type="text" placeholder="Nama Ayah" />
-              </label>
-              <label>Nama Ibu
-                <input id="rpInIbu" type="text" placeholder="Nama Ibu" />
-              </label>
-            </div>
-
-            <div class="raport-preview-wrap">
-              <div id="raportPreview" class="raport-doc">
-                <!-- HALAMAN 1: COVER -->
-                <div class="halaman-raport">
-                  <div class="cover-box">
-                    <div>
-                      <img id="coverLogo" class="logo-cover" src="./logo-tpq-dk.ico" alt="Logo TPQ Diinul Kariim" />
-                      <div class="judul-cover">
-                        <h1>LAPORAN HASIL BELAJAR SANTRI</h1>
-                        <h2>(RAPORT)</h2>
+            <div class="raport-viewport">
+              <div class="raport-scale-outer" data-scale-outer>
+                <div class="raport-scale-inner" data-scale-inner>
+                  <div id="pageCover" class="halaman-raport">
+                    <div class="cover-box">
+                      <div>
+                        <img id="coverLogo" class="logo-cover" src="./logo-tpq-dk.ico" alt="Logo TPQ Diinul Kariim" />
+                        <div class="judul-cover">
+                          <h1>LAPORAN HASIL BELAJAR SANTRI</h1>
+                          <h2>(RAPORT)</h2>
+                        </div>
+                        <div class="lembaga-cover">
+                          <h3>TAMAN PENDIDIKAN AL-QUR’AN (TPQ) DIINUL KARIIM</h3>
+                          <p>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim</p>
+                          <p>Kec. Biringkanaya, Kota Makassar</p>
+                        </div>
                       </div>
-                      <div class="lembaga-cover">
-                        <h3>TAMAN PENDIDIKAN AL-QUR’AN (TPQ) DIINUL KARIIM</h3>
-                        <p>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim</p>
-                        <p>Kec. Biringkanaya, Kota Makassar</p>
+
+                      <div class="kotak-identitas-cover">
+                        <div class="label-cover">NAMA SANTRI :</div>
+                        <div class="isi-kotak" id="cover-nama-santri">-</div>
+                        <div class="label-cover">NOMOR INDUK SANTRI (NIS) :</div>
+                        <div class="isi-kotak" id="cover-nis-santri">-</div>
                       </div>
-                    </div>
 
-                    <div class="kotak-identitas-cover">
-                      <div class="label-cover">NAMA SANTRI :</div>
-                      <div class="isi-kotak" id="cover-nama-santri">-</div>
-                      <div class="label-cover">NOMOR INDUK SANTRI (NIS) :</div>
-                      <div class="isi-kotak" id="cover-nis-santri">-</div>
-                    </div>
-
-                    <div class="footer-cover">
-                      <p>TAHUN AJARAN 2026/2027</p>
+                      <div class="footer-cover">
+                        <p>TAHUN AJARAN 2026/2027</p>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <!-- HALAMAN 2: IDENTITAS -->
-                <div class="halaman-raport">
-                  <div class="judul-halaman">IDENTITAS LEMBAGA DAN SANTRI</div>
-                  <div class="subjudul-section">I. KETERANGAN TAMAN PENDIDIKAN AL-QUR’AN (TPQ)</div>
-                  <table class="tabel-biodata">
-                    <tr><td class="col-label">Nama Lembaga / TPQ</td><td class="col-sep">:</td><td>TPQ Diinul Kariim</td></tr>
-                    <tr><td class="col-label">Alamat Lengkap</td><td class="col-sep">:</td><td>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim</td></tr>
-                    <tr><td class="col-label">Kelurahan / Kecamatan</td><td class="col-sep">:</td><td>Sudiang / Kec. Biringkanaya</td></tr>
-                    <tr><td class="col-label">Kota / Provinsi</td><td class="col-sep">:</td><td>Kota Makassar / Sulawesi Selatan</td></tr>
-                    <tr><td class="col-label">Mudir / Pimpinan TPQ</td><td class="col-sep">:</td><td id="bio-mudir">Muhammad Chaidir Ali</td></tr>
-                  </table>
+        <!-- MENU RAPORT 2: IDENTITAS -->
+        <section id="page-raport-identitas" class="page-section hidden">
+          <div class="card">
+            <div class="row-between">
+              <h2>Lembar 2 — Identitas Lembaga &amp; Santri</h2>
+              <button class="sec sm" type="button" onclick="printSingleRaportPage('pageIdentitas')">Cetak Lembar 2</button>
+            </div>
+            <div class="raport-viewport">
+              <div class="raport-scale-outer" data-scale-outer>
+                <div class="raport-scale-inner" data-scale-inner>
+                  <div id="pageIdentitas" class="halaman-raport">
+                    <div class="judul-halaman">IDENTITAS LEMBAGA DAN SANTRI</div>
+                    <div class="subjudul-section">I. KETERANGAN TAMAN PENDIDIKAN AL-QUR’AN (TPQ)</div>
+                    <table class="tabel-biodata">
+                      <tr><td class="col-label">Nama Lembaga / TPQ</td><td class="col-sep">:</td><td>TPQ Diinul Kariim</td></tr>
+                      <tr><td class="col-label">Alamat Lengkap</td><td class="col-sep">:</td><td>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim</td></tr>
+                      <tr><td class="col-label">Kelurahan / Kecamatan</td><td class="col-sep">:</td><td>Sudiang / Kec. Biringkanaya</td></tr>
+                      <tr><td class="col-label">Kota / Provinsi</td><td class="col-sep">:</td><td>Kota Makassar / Sulawesi Selatan</td></tr>
+                      <tr><td class="col-label">Mudir / Pimpinan TPQ</td><td class="col-sep">:</td><td id="bio-mudir">Muhammad Chaidir Ali</td></tr>
+                    </table>
 
-                  <div class="subjudul-section">II. KETERANGAN DIRI SANTRI</div>
-                  <table class="tabel-biodata">
-                    <tr><td class="col-label">1. Nama Lengkap Santri</td><td class="col-sep">:</td><td id="bio-nama">-</td></tr>
-                    <tr><td class="col-label">2. Nomor Induk Santri (NIS)</td><td class="col-sep">:</td><td id="bio-nis">-</td></tr>
-                    <tr><td class="col-label">3. Tempat, Tanggal Lahir</td><td class="col-sep">:</td><td id="bio-ttl">-</td></tr>
-                    <tr><td class="col-label">4. Jenis Kelamin</td><td class="col-sep">:</td><td id="bio-jk">-</td></tr>
-                    <tr><td class="col-label">5. Kelas / Jilid / Halaqah</td><td class="col-sep">:</td><td id="bio-kelas">-</td></tr>
-                    <tr><td class="col-label">6. Tanggal Diterima di TPQ</td><td class="col-sep">:</td><td id="bio-tgl-masuk">-</td></tr>
-                    <tr><td class="col-label">7. Alamat Tempat Tinggal</td><td class="col-sep">:</td><td id="bio-alamat">-</td></tr>
-                    <tr><td class="col-label">8. Nama Orang Tua / Wali</td><td class="col-sep">:</td><td></td></tr>
-                    <tr><td class="col-label" style="padding-left:18px;">a. Ayah</td><td class="col-sep">:</td><td id="bio-ayah">-</td></tr>
-                    <tr><td class="col-label" style="padding-left:18px;">b. Ibu</td><td class="col-sep">:</td><td id="bio-ibu">-</td></tr>
-                    <tr><td class="col-label" style="padding-left:18px;">c. No. HP / WhatsApp</td><td class="col-sep">:</td><td id="bio-wa">-</td></tr>
-                  </table>
+                    <div class="subjudul-section">II. KETERANGAN DIRI SANTRI</div>
+                    <table class="tabel-biodata">
+                      <tr><td class="col-label">1. Nama Lengkap Santri</td><td class="col-sep">:</td><td id="bio-nama">-</td></tr>
+                      <tr><td class="col-label">2. Nomor Induk Santri (NIS)</td><td class="col-sep">:</td><td id="bio-nis">-</td></tr>
+                      <tr><td class="col-label">3. Tempat, Tanggal Lahir</td><td class="col-sep">:</td><td id="bio-ttl">-</td></tr>
+                      <tr><td class="col-label">4. Jenis Kelamin</td><td class="col-sep">:</td><td id="bio-jk">-</td></tr>
+                      <tr><td class="col-label">5. Kelas / Jilid / Halaqah</td><td class="col-sep">:</td><td id="bio-kelas">-</td></tr>
+                      <tr><td class="col-label">6. Tanggal Diterima di TPQ</td><td class="col-sep">:</td><td id="bio-tgl-masuk">-</td></tr>
+                      <tr><td class="col-label">7. Alamat Tempat Tinggal</td><td class="col-sep">:</td><td id="bio-alamat">-</td></tr>
+                      <tr><td class="col-label">8. Nama Orang Tua / Wali</td><td class="col-sep">:</td><td></td></tr>
+                      <tr><td class="col-label" style="padding-left:18px;">a. Ayah</td><td class="col-sep">:</td><td id="bio-ayah">-</td></tr>
+                      <tr><td class="col-label" style="padding-left:18px;">b. Ibu</td><td class="col-sep">:</td><td id="bio-ibu">-</td></tr>
+                      <tr><td class="col-label" style="padding-left:18px;">c. No. HP / WhatsApp</td><td class="col-sep">:</td><td id="bio-wa">-</td></tr>
+                    </table>
 
-                  <div class="area-ttd-biodata">
-                    <div class="kotak-foto">Pas Foto<br>3 x 4</div>
-                    <div style="text-align:center; width:55%; font-size:11pt;">
-                      <p>Makassar, <span id="bio-tgl-sah">-</span></p>
-                      <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
-                      <div class="ruang-ttd"></div>
-                      <p><strong id="bio-ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
-                      <p>NIP. -</p>
+                    <div class="area-ttd-biodata">
+                      <div class="kotak-foto">Pas Foto<br>3 x 4</div>
+                      <div style="text-align:center; width:55%; font-size:11pt;">
+                        <p>Makassar, <span id="bio-tgl-sah">-</span></p>
+                        <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
+                        <div class="ruang-ttd"></div>
+                        <p><strong id="bio-ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
+                        <p>NIP. -</p>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <!-- HALAMAN 3: CAPAIAN HASIL BELAJAR -->
-                <div class="halaman-raport">
-                  <div class="kop-nilai">
-                    <h2>TAMAN PENDIDIKAN AL-QUR’AN (TPQ) DIINUL KARIIM</h2>
-                    <p>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim • Kec. Biringkanaya, Kota Makassar</p>
-                  </div>
-                  <div class="judul-raport-nilai">
-                    <h3>LAPORAN HASIL BELAJAR SANTRI (RAPORT)</h3>
-                    <p>Periode: Semester Genap • Tahun Ajaran 2026/2027</p>
-                  </div>
-
-                  <div class="subjudul-section">A. Identitas Santri</div>
-                  <div class="grid-identitas-nilai">
-                    <table>
-                      <tr><td><strong>Nama Santri</strong></td><td>: <span id="nilai-nama">-</span></td></tr>
-                      <tr><td><strong>Kelas / Jilid</strong></td><td>: <span id="nilai-kelas">-</span></td></tr>
-                      <tr><td><strong>Tahun Ajaran</strong></td><td>: 2026/2027</td></tr>
-                    </table>
-                    <table>
-                      <tr><td><strong>NIS / No. Induk</strong></td><td>: <span id="nilai-nis">-</span></td></tr>
-                      <tr><td><strong>Semester</strong></td><td>: Genap</td></tr>
-                      <tr><td><strong>Wali Kelas / Pembimbing</strong></td><td>: <span id="nilai-wali">-</span></td></tr>
-                    </table>
-                  </div>
-
-                  <div class="subjudul-section">B. Capaian Hasil Belajar</div>
-                  <table class="tabel-nilai">
-                    <thead>
-                      <tr>
-                        <th style="width:6%;">No</th>
-                        <th style="width:31%;">Bidang / Mata Pelajaran</th>
-                        <th style="width:12%;">Nilai Angka</th>
-                        <th style="width:10%;">Predikat</th>
-                        <th style="width:41%;">Deskripsi Capaian</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-nilai">
-                      <tr><td colspan="5" class="text-center">Pilih santri untuk menyinkronkan nilai.</td></tr>
-                    </tbody>
-                  </table>
-                  <p class="ket-predikat"><strong>Keterangan Predikat:</strong> A = Sangat Baik (90–100) • B = Baik (80–89) • C = Cukup (70–79) • D = Perlu Bimbingan (&lt;70)</p>
-
-                  <div class="subjudul-section">C. Rekapitulasi Kehadiran</div>
-                  <table class="tabel-absen">
-                    <tr><td style="width:45%;">Sakit</td><td>: <strong id="absen-sakit">0</strong> hari</td></tr>
-                    <tr><td>Izin</td><td>: <strong id="absen-izin">0</strong> hari</td></tr>
-                    <tr><td>Alpa / Tanpa Keterangan</td><td>: <strong id="absen-alpa">0</strong> hari</td></tr>
-                  </table>
-
-                  <div class="subjudul-section">D. Catatan Pembimbing / Wali Kelas</div>
-                  <div class="kotak-catatan" id="catatan-wali">-</div>
-
-                  <div class="subjudul-section">E. Pengesahan</div>
-                  <div class="ttd-raport">
-                    <div class="ttd-baris-atas">
-                      <div class="ttd-kolom">
-                        <p>Mengetahui,</p>
-                        <p>Orang Tua / Wali Santri</p>
-                        <div class="ruang-ttd"></div>
-                        <p>( ........................................... )</p>
-                      </div>
-                      <div class="ttd-kolom">
-                        <p>Makassar, <span id="tgl-raport">-</span></p>
-                        <p>Wali Kelas / Pembimbing</p>
-                        <div class="ruang-ttd"></div>
-                        <p><strong id="ttd-nama-wali">( ........................................... )</strong></p>
-                      </div>
+        <!-- MENU RAPORT 3: NILAI -->
+        <section id="page-raport-nilai" class="page-section hidden">
+          <div class="card">
+            <div class="row-between">
+              <h2>Lembar 3 — Capaian Hasil Belajar (Nilai)</h2>
+              <button class="sec sm" type="button" onclick="printSingleRaportPage('pageNilai')">Cetak Lembar 3</button>
+            </div>
+            <div class="raport-viewport">
+              <div class="raport-scale-outer" data-scale-outer>
+                <div class="raport-scale-inner" data-scale-inner>
+                  <div id="pageNilai" class="halaman-raport">
+                    <div class="kop-nilai">
+                      <h2>TAMAN PENDIDIKAN AL-QUR’AN (TPQ) DIINUL KARIIM</h2>
+                      <p>Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim • Kec. Biringkanaya, Kota Makassar</p>
                     </div>
-                    <div class="ttd-pimpinan">
-                      <p>Menyetujui,</p>
-                      <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
-                      <div class="ruang-ttd"></div>
-                      <p><strong id="ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
-                      <p>NIP. -</p>
+                    <div class="judul-raport-nilai">
+                      <h3>LAPORAN HASIL BELAJAR SANTRI (RAPORT)</h3>
+                      <p>Periode: Semester Genap • Tahun Ajaran 2026/2027</p>
+                    </div>
+
+                    <div class="subjudul-section">A. Identitas Santri</div>
+                    <div class="grid-identitas-nilai">
+                      <table>
+                        <tr><td><strong>Nama Santri</strong></td><td>: <span id="nilai-nama">-</span></td></tr>
+                        <tr><td><strong>Kelas / Jilid</strong></td><td>: <span id="nilai-kelas">-</span></td></tr>
+                        <tr><td><strong>Tahun Ajaran</strong></td><td>: 2026/2027</td></tr>
+                      </table>
+                      <table>
+                        <tr><td><strong>NIS / No. Induk</strong></td><td>: <span id="nilai-nis">-</span></td></tr>
+                        <tr><td><strong>Semester</strong></td><td>: Genap</td></tr>
+                        <tr><td><strong>Wali Kelas / Pembimbing</strong></td><td>: <span id="nilai-wali">-</span></td></tr>
+                      </table>
+                    </div>
+
+                    <div class="subjudul-section">B. Capaian Hasil Belajar</div>
+                    <table class="tabel-nilai">
+                      <thead>
+                        <tr>
+                          <th style="width:6%;">No</th>
+                          <th style="width:31%;">Bidang / Mata Pelajaran</th>
+                          <th style="width:12%;">Nilai Angka</th>
+                          <th style="width:10%;">Predikat</th>
+                          <th style="width:41%;">Deskripsi Capaian</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tbody-nilai">
+                        <tr><td colspan="5" class="text-center">Pilih santri untuk menyinkronkan nilai.</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="ket-predikat"><strong>Keterangan Predikat:</strong> A = Sangat Baik (90–100) • B = Baik (80–89) • C = Cukup (70–79) • D = Perlu Bimbingan (&lt;70)</p>
+
+                    <div class="subjudul-section">C. Rekapitulasi Kehadiran</div>
+                    <table class="tabel-absen">
+                      <tr><td style="width:45%;">Sakit</td><td>: <strong id="absen-sakit">0</strong> hari</td></tr>
+                      <tr><td>Izin</td><td>: <strong id="absen-izin">0</strong> hari</td></tr>
+                      <tr><td>Alpa / Tanpa Keterangan</td><td>: <strong id="absen-alpa">0</strong> hari</td></tr>
+                    </table>
+
+                    <div class="subjudul-section">D. Catatan Pembimbing / Wali Kelas</div>
+                    <div class="kotak-catatan" id="catatan-wali">-</div>
+
+                    <div class="subjudul-section">E. Pengesahan</div>
+                    <div class="ttd-raport">
+                      <div class="ttd-baris-atas">
+                        <div class="ttd-kolom">
+                          <p>Mengetahui,</p>
+                          <p>Orang Tua / Wali Santri</p>
+                          <div class="ruang-ttd"></div>
+                          <p>( ........................................... )</p>
+                        </div>
+                        <div class="ttd-kolom">
+                          <p>Makassar, <span id="tgl-raport">-</span></p>
+                          <p>Wali Kelas / Pembimbing</p>
+                          <div class="ruang-ttd"></div>
+                          <p><strong id="ttd-nama-wali">( ........................................... )</strong></p>
+                        </div>
+                      </div>
+                      <div class="ttd-pimpinan">
+                        <p>Menyetujui,</p>
+                        <p>Mudir / Pimpinan TPQ Diinul Kariim</p>
+                        <div class="ruang-ttd"></div>
+                        <p><strong id="ttd-mudir"><u>Muhammad Chaidir Ali</u></strong></p>
+                        <p>NIP. -</p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1169,6 +1219,7 @@
     const camMsg = document.getElementById("camMsg");
     const santriBody = document.getElementById("santriBody");
     const autoContinueCheck = document.getElementById("autoContinueCheck");
+    const raportControlCard = document.getElementById("raportControlCard");
 
     const sidebar = document.getElementById("sidebar");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -1210,9 +1261,25 @@
       harian: "Penilaian Harian",
       mingguan: "Penilaian Mingguan",
       triwulan: "Ujian Pertriwulan",
-      raport: "Raport Santri",
+      "raport-cover": "Raport Hal 1 (Cover)",
+      "raport-identitas": "Raport Hal 2 (Identitas)",
+      "raport-nilai": "Raport Hal 3 (Nilai)",
       rekap: "Rekap & Export"
     };
+
+    function fitRaportPagesToViewport() {
+      document.querySelectorAll("[data-scale-outer]").forEach((outer) => {
+        const inner = outer.querySelector("[data-scale-inner]");
+        const page = inner?.querySelector(".halaman-raport");
+        if (!inner || !page) return;
+        const availW = outer.clientWidth || 794;
+        const nativeW = page.offsetWidth || 794;
+        const nativeH = page.offsetHeight || 1122;
+        const scale = Math.min(1, availW / nativeW);
+        inner.style.transform = `scale(${scale})`;
+        outer.style.height = `${Math.ceil(nativeH * scale)}px`;
+      });
+    }
 
     function openPage(page) {
       document.querySelectorAll(".page-section").forEach((sec) => {
@@ -1221,15 +1288,23 @@
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-page") === page);
       });
+      const isRaportPage = page.startsWith("raport-");
+      raportControlCard.classList.toggle("hidden", !isRaportPage);
+
       mobilePageTitle.textContent = PAGE_TITLES[page] || "TPQ Diinul Kariim";
       sidebar.classList.remove("open");
       drawerBackdrop.classList.remove("show");
       if (page === "harian") renderHarianTable();
       if (page === "mingguan") renderMingguanTable();
       if (page === "triwulan") renderTriwulanTable();
-      if (page === "raport") renderRaportPreview();
+      if (isRaportPage) {
+        renderRaportPreview();
+        requestAnimationFrame(fitRaportPagesToViewport);
+      }
       if (page === "rekap") renderRekapTable();
     }
+
+    window.addEventListener("resize", fitRaportPagesToViewport);
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => openPage(btn.getAttribute("data-page")));
@@ -1602,7 +1677,6 @@
         </tr>`).join("");
     }
 
-    // Sinkronisasi Raport HANYA dari 3 Menu Penilaian + Absensi
     function deriveRaportFrom3Menus(st, store) {
       const nama = st.nama;
       const hList = store.harian.filter((h) => h.nama === nama);
@@ -1634,9 +1708,7 @@
           no: 2,
           mapel: "Tajwid & Gharib",
           nilai: tLatest ? tLatest.tajwid : null,
-          desc: tLatest
-            ? `Evaluasi tajwid pada ${tLatest.periode}.`
-            : "Belum ada nilai Ujian Pertriwulan."
+          desc: tLatest ? `Evaluasi tajwid pada ${tLatest.periode}.` : "Belum ada nilai Ujian Pertriwulan."
         },
         {
           no: 3,
@@ -1650,26 +1722,17 @@
           no: 4,
           mapel: "Doa Harian & Bacaan Shalat",
           nilai: tLatest ? tLatest.sholat : null,
-          desc: hLatest
-            ? `${hLatest.sholatNilai} (${hLatest.sholat.length}/13 urutan).`
-            : "Belum ada data bacaan shalat/wudhu."
+          desc: hLatest ? `${hLatest.sholatNilai} (${hLatest.sholat.length}/13 urutan).` : "Belum ada data bacaan shalat/wudhu."
         },
         {
           no: 5,
           mapel: "Adab, Akhlak & Kedisiplinan",
           nilai: fallbackAdab,
-          desc: mLatest
-            ? `Evaluasi Mingguan (${mLatest.pekan}): ${mLatest.predikat}.`
-            : `Rekap kehadiran: Hadir ${hadir}, Alpa ${alpa}.`
+          desc: mLatest ? `Evaluasi Mingguan (${mLatest.pekan}): ${mLatest.predikat}.` : `Rekap kehadiran: Hadir ${hadir}, Alpa ${alpa}.`
         }
       ];
 
-      const notes = [
-        tLatest?.catatan,
-        mLatest?.catatan,
-        hLatest?.catatan
-      ].filter(Boolean);
-
+      const notes = [tLatest?.catatan, mLatest?.catatan, hLatest?.catatan].filter(Boolean);
       return {
         rows,
         catatan: notes.length ? notes.join(" | ") : "Belum ada catatan dari Penilaian Harian, Mingguan, maupun Ujian Pertriwulan."
@@ -1738,6 +1801,7 @@
       document.getElementById("absen-izin").textContent = String(st.izin ?? 0);
       document.getElementById("absen-alpa").textContent = String(st.alpa ?? 0);
       document.getElementById("catatan-wali").textContent = derived.catatan;
+      fitRaportPagesToViewport();
     }
 
     document.getElementById("raportSantriSelect").addEventListener("change", renderRaportPreview);
@@ -1745,16 +1809,32 @@
       document.getElementById(id).addEventListener("input", renderRaportPreview);
     });
 
-    document.getElementById("btnPrintRaport").addEventListener("click", async () => {
-      const pages = Array.from(document.querySelectorAll("#raportPreview .halaman-raport"));
+    window.printSingleRaportPage = async function(pageId) {
+      const page = document.getElementById(pageId);
+      if (!page) return;
+      printArea.innerHTML = `<div class="print-page">${page.outerHTML}</div>`;
+      await waitImagesReady(printArea);
+      window.print();
+    };
+
+    document.getElementById("btnPrintRaport3").addEventListener("click", async () => {
+      const pages = [
+        document.getElementById("pageCover"),
+        document.getElementById("pageIdentitas"),
+        document.getElementById("pageNilai")
+      ];
       printArea.innerHTML = pages.map((p) => `<div class="print-page">${p.outerHTML}</div>`).join("");
       await waitImagesReady(printArea);
       window.print();
     });
 
-    document.getElementById("btnPdfRaport").addEventListener("click", async () => {
+    document.getElementById("btnPdfRaport3").addEventListener("click", async () => {
       const nama = document.getElementById("raportSantriSelect").options[document.getElementById("raportSantriSelect").selectedIndex]?.dataset?.nama || "Santri";
-      const pages = Array.from(document.querySelectorAll("#raportPreview .halaman-raport"));
+      const pages = [
+        document.getElementById("pageCover"),
+        document.getElementById("pageIdentitas"),
+        document.getElementById("pageNilai")
+      ];
       const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       for (let i = 0; i < pages.length; i++) {
         pdfStaging.innerHTML = pages[i].outerHTML;
@@ -1764,7 +1844,7 @@
         addElementFittedToPdfPage(pdf, canvas, 0);
       }
       pdfStaging.innerHTML = "";
-      pdf.save(`Raport_3Hal_${sanitizeFilename(nama)}.pdf`);
+      pdf.save(`Raport_3Lembar_${sanitizeFilename(nama)}.pdf`);
     });
 
     // Rekap & Export
@@ -1891,7 +1971,7 @@
       return `<div class="card-sheet"><div class="id-card"><div class="card-top"><img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" /><div><div class="card-title">TPQ DIINUL KARIIM</div><div class="card-sub">${escapeHtml(activeSheet)}</div></div></div><div style="margin-top:10px;"><div style="font-weight:700;font-size:1.05rem;">${escapeHtml(st.nama)}</div><div class="card-sub">ID: ${escapeHtml(st.idPendek || "-")}</div></div><div class="barcode-box"><svg class="bc-target" data-code="${escapeHtml(kode || "TPQ")}" id="${idSuffix}"></svg></div></div><div class="card-divider"><span>LIPAT / POTONG DI SINI</span></div><div class="id-card back"><div class="card-top"><img class="card-logo" src="${escapeHtml(currentLogoSrc)}" alt="Logo TPQ" /><div><div class="card-title" style="color:#334155;">TATA TERTIB TPQ DIINUL KARIIM</div><div class="card-sub">Panduan Santri</div></div></div><ol class="back-list"><li>Hadir tepat waktu dan membawa kartu barcode saat mengaji.</li><li>Berpakaian rapi, sopan, dan menutup aurat.</li><li>Menjaga adab, kebersihan, dan ketenangan di ruang belajar.</li><li>Jika berhalangan hadir, sampaikan izin/sakit kepada pembina atau lewat Link Izin.</li></ol></div></div>`;
     }
 
-    function addElementFittedToPdfPage(pdf, canvas, margin = 12) {
+    function addElementFittedToPdfPage(pdf, canvas, margin = 0) {
       const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
       let drawW = pageW - margin * 2, drawH = (canvas.height * drawW) / canvas.width;
       if (drawH > pageH - margin * 2) { drawH = pageH - margin * 2; drawW = (canvas.width * drawH) / canvas.height; }

@@ -296,7 +296,7 @@
         <img id="logoImg" class="logo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
         <div>
           <h1>Absensi Santri TPQ Diinul Kariim</h1>
-          <p id="pembinaInfo" class="sub">Memuat data kelas...</p>
+          <p id="pembinaInfo" class="sub">Copyright © 2027 TPQ Diinul Kariim. All rights reserved.</p>
         </div>
       </div>
 
@@ -460,6 +460,7 @@
     const DEFAULT_EXEC =
       "https://script.google.com/macros/s/AKfycbw8dnPWImLeT7JW2RxJ85kNoQpS6mpaNVWee4zpWyrQ9Lfjlhysi_D1puF6EEKJPkOq/exec";
     const FALLBACK_LOGO = "./logo-tpq-dk.ico";
+    const COPYRIGHT_TEXT = "Copyright © 2027 TPQ Diinul Kariim. All rights reserved.";
 
     const apiUrlEl = document.getElementById("apiUrl");
     const sheetSelect = document.getElementById("sheetSelect");
@@ -555,6 +556,11 @@
       return raw !== "nonaktif" && raw !== "tidak aktif" && raw !== "false" && raw !== "0";
     }
 
+    function isHiddenSheet(name) {
+      const normalized = String(name || "").trim().toLowerCase().replace(/\s+/g, "");
+      return normalized === "sheet1";
+    }
+
     function getTodayKey(kode) {
       const d = new Date();
       const ymd = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -611,7 +617,8 @@
     async function loadInitData(preferredSheet = "") {
       const baseUrl = getExecUrl();
       localStorage.setItem("TPQ_EXEC_URL", baseUrl);
-      const targetSheet = preferredSheet || sheetSelect.value || "";
+      const requestedSheet = isHiddenSheet(preferredSheet) ? "" : preferredSheet;
+      const targetSheet = requestedSheet || (isHiddenSheet(sheetSelect.value) ? "" : sheetSelect.value) || "";
       const url = `${baseUrl}?api=init${targetSheet ? `&sheet=${encodeURIComponent(targetSheet)}` : ""}`;
 
       try {
@@ -630,19 +637,20 @@
         document.getElementById("cardLogoBack").src = currentLogoSrc;
 
         pembinaMap = data.pembinaInfo || {};
-        const sheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length
+        const rawSheets = Array.isArray(data.daftarSheet) && data.daftarSheet.length
           ? data.daftarSheet
           : ["ABSENSI SHARY"];
-        const activeSheet = data.sheetAktif || targetSheet || sheets[0];
+        const filteredSheets = rawSheets.filter((s) => !isHiddenSheet(s));
+        const sheets = filteredSheets.length ? filteredSheets : ["ABSENSI SHARY"];
+        const activeSheet = sheets.includes(data.sheetAktif)
+          ? data.sheetAktif
+          : (sheets.includes(targetSheet) ? targetSheet : sheets[0]);
 
         sheetSelect.innerHTML = sheets
           .map((s) => `<option value="${escapeHtml(s)}"${s === activeSheet ? " selected" : ""}>${escapeHtml(s)}</option>`)
           .join("");
 
-        const infoPembina = pembinaMap[activeSheet];
-        pembinaInfo.textContent = infoPembina && infoPembina.nama
-          ? `Pembina: ${infoPembina.nama} (${activeSheet})`
-          : `Kelas: ${activeSheet}`;
+        pembinaInfo.textContent = COPYRIGHT_TEXT;
 
         santriList = Array.isArray(data.santri) ? data.santri : [];
         const aktifList = santriList.filter(isSantriAktif);
@@ -659,7 +667,7 @@
 
         renderTabelSantri();
       } catch (err) {
-        pembinaInfo.textContent = "Gagal memuat data kelas";
+        pembinaInfo.textContent = COPYRIGHT_TEXT;
         showMsg(statusMsg, `Gagal memuat data: ${err.message}`, true);
       }
     }

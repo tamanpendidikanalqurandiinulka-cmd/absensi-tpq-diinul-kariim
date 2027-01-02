@@ -36,11 +36,7 @@
       color: var(--ink);
     }
 
-    /* Layout Sidebar */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    .app-shell { display: flex; min-height: 100vh; }
     .sidebar {
       width: var(--sidebar-w);
       flex-shrink: 0;
@@ -49,7 +45,7 @@
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -97,20 +93,8 @@
       border-color: #5eead4;
       color: #fff;
     }
-    .sidebar-foot {
-      margin-top: auto;
-      font-size: 0.75rem;
-      color: #99f6e4;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255,255,255,0.14);
-      line-height: 1.45;
-    }
 
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      padding: 16px;
-    }
+    .main-area { flex: 1; min-width: 0; padding: 16px; }
     .topbar-mobile {
       display: none;
       align-items: center;
@@ -143,12 +127,7 @@
       .sidebar.open { left: 0; }
     }
 
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: grid;
-      gap: 14px;
-    }
+    .wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -156,12 +135,7 @@
       padding: 16px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
-    .head {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     .logo {
       width: 56px;
       height: 56px;
@@ -172,13 +146,7 @@
     }
     h1 { margin: 0; font-size: 1.2rem; }
     .sub { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      align-items: center;
-    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     .row-between {
       display: flex;
       gap: 8px;
@@ -195,9 +163,9 @@
       background: #fff;
       color: var(--ink);
     }
-    textarea { width: 100%; min-height: 70px; resize: vertical; }
-    input[type="text"], input[type="url"], input[type="date"], select {
-      flex: 1 1 180px;
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
+    input[type="text"], input[type="url"], input[type="date"], input[type="number"], select {
+      flex: 1 1 170px;
       min-width: 0;
     }
     button {
@@ -210,6 +178,7 @@
     button:hover { background: var(--primary-dark); }
     button.sec { background: var(--sec); }
     button.warn { background: var(--warn); }
+    button.wa { background: #16a34a; }
     button.ghost { background: #e2e8f0; color: #0f172a; }
     button.sm { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -242,13 +211,7 @@
     }
     .msg.err { display: block; background: var(--danger-bg); color: var(--danger-ink); }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
-    .wa-banner {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .wa-banner { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
@@ -296,7 +259,7 @@
     }
     .checklist {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
@@ -304,13 +267,35 @@
       display: flex;
       gap: 6px;
       align-items: center;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 8px;
       cursor: pointer;
     }
+
+    .raport-box {
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      background: #fff;
+      margin-top: 12px;
+    }
+    .raport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .raport-stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .raport-stat small { color: var(--muted); display: block; }
+    .raport-stat strong { font-size: 1.05rem; }
 
     .modal {
       position: fixed;
@@ -382,12 +367,7 @@
       border-radius: 10px;
     }
     .barcode-box svg { max-width: 100%; height: auto; }
-    .back-list {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      font-size: 0.85rem;
-      line-height: 1.65;
-    }
+    .back-list { margin: 10px 0 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.65; }
     #printArea { display: none; }
     #pdfStaging {
       position: fixed;
@@ -431,12 +411,9 @@
       <button class="nav-btn active" type="button" data-page="absensi">Absensi &amp; Barcode</button>
       <button class="nav-btn" type="button" data-page="harian">Penilaian Harian</button>
       <button class="nav-btn" type="button" data-page="mingguan">Penilaian Mingguan</button>
+      <button class="nav-btn" type="button" data-page="triwulan">Ujian Pertriwulan</button>
+      <button class="nav-btn" type="button" data-page="raport">Raport Bulanan</button>
       <button class="nav-btn" type="button" data-page="rekap">Rekap &amp; Export</button>
-
-      <div class="sidebar-foot">
-        Kelas aktif: <span id="sidebarKelas">-</span><br />
-        Data nilai tersimpan lokal + siap sinkron Apps Script.
-      </div>
     </aside>
 
     <main class="main-area">
@@ -501,9 +478,7 @@
 
           <div class="card" style="margin-top:14px;">
             <h2>2. Upload Foto Barcode</h2>
-            <div class="row">
-              <input id="photoInput" type="file" accept="image/*" />
-            </div>
+            <div class="row"><input id="photoInput" type="file" accept="image/*" /></div>
             <div id="readerFile" class="hidden"></div>
           </div>
 
@@ -511,9 +486,7 @@
             <h2>3. Input Cepat / Scanner USB / Manual</h2>
             <div class="row">
               <input id="manualCode" type="text" placeholder="Scan USB / ketik ID atau Nama Santri" />
-              <select id="santriSelect">
-                <option value="">-- Atau Pilih Nama Santri Aktif --</option>
-              </select>
+              <select id="santriSelect"><option value="">-- Atau Pilih Nama Santri Aktif --</option></select>
               <select id="statusSelect">
                 <option value="Hadir">Hadir</option>
                 <option value="Izin">Izin</option>
@@ -546,9 +519,7 @@
                     <th>H</th><th>I</th><th>S</th><th>A</th><th>Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="santriBody">
-                  <tr><td colspan="10">Memuat daftar santri...</td></tr>
-                </tbody>
+                <tbody id="santriBody"><tr><td colspan="10">Memuat daftar santri...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -560,20 +531,21 @@
             <div class="row-between">
               <div>
                 <h2>Penilaian Harian Santri</h2>
-                <p class="sub">Tilawati/Iqra 4–6, Hafalan Surah Pendek (An-Nas–Ad-Dhuha / An-Nas–Al-Bayyinah ayat 1–3), &amp; Bacaan Sholat</p>
+                <p class="sub">Iqra 1–6 &amp; Al-Quran, Hafalan Surah Pendek (An-Nas–Ad-Dhuha / An-Nas–Al-Bayyinah), &amp; Bacaan Sholat</p>
               </div>
               <input id="nilaiTanggal" type="date" style="max-width:170px;" />
             </div>
 
             <div class="row">
-              <select id="nilaiSantriSelect">
-                <option value="">-- Pilih Santri --</option>
-              </select>
+              <select id="nilaiSantriSelect"><option value="">-- Pilih Santri --</option></select>
               <select id="iqraLevel">
+                <option value="Iqra 1">Iqra 1</option>
+                <option value="Iqra 2">Iqra 2</option>
+                <option value="Iqra 3">Iqra 3</option>
                 <option value="Iqra 4">Iqra 4</option>
                 <option value="Iqra 5">Iqra 5</option>
                 <option value="Iqra 6">Iqra 6</option>
-                <option value="Al-Quran">Al-Quran (Khusus)</option>
+                <option value="Al-Quran">Al-Quran</option>
               </select>
               <input id="iqraHalaman" type="text" placeholder="Hal / Juz / Ayat (mis. Hal 12 / Juz 30)" />
               <select id="iqraNilai">
@@ -585,12 +557,12 @@
 
             <div class="grid-2">
               <div class="sub-box">
-                <h3>Hafalan Surah Pilihan (Khusus Al-Quran)</h3>
+                <h3>Hafalan Surah Pendek (An-Nas–Ad-Dhuha / An-Nas–Al-Bayyinah)</h3>
                 <div class="row" style="margin-top:0;">
                   <select id="surahTarget">
-                    <option value="An-Nas - Ad-Dhuha">Surah Pendek: An-Nas s.d. Ad-Dhuha</option>
-                    <option value="An-Nas - Al-Bayyinah 1-3">An-Nas s.d. Al-Bayyinah ayat 1–3</option>
-                    <option value="Al-Bayyinah 1-3">Khusus Al-Bayyinah ayat 1–3</option>
+                    <option value="An-Nas - Ad-Dhuha">An-Nas s.d. Ad-Dhuha</option>
+                    <option value="An-Nas - Al-Bayyinah">An-Nas s.d. Al-Bayyinah</option>
+                    <option value="Al-Bayyinah (1-3)">Khusus Al-Bayyinah (1–3)</option>
                   </select>
                   <select id="surahStatus">
                     <option value="Mutqin">Mutqin</option>
@@ -630,13 +602,11 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Tanggal</th><th>Santri</th><th>Iqra/Quran</th><th>Surah Terhafal</th>
+                    <th>Tanggal</th><th>Santri</th><th>Iqra / Al-Quran</th><th>Surah Terhafal</th>
                     <th>Sholat/Wudhu</th><th>Catatan</th><th>Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="harianBody">
-                  <tr><td colspan="7">Belum ada penilaian harian.</td></tr>
-                </tbody>
+                <tbody id="harianBody"><tr><td colspan="7">Belum ada penilaian harian.</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -646,12 +616,10 @@
         <section id="page-mingguan" class="page-section hidden">
           <div class="card">
             <h2>Penilaian Mingguan Santri</h2>
-            <p class="sub">Evaluasi pekanan hafalan surah, kelancaran Iqra 4–6, serta urutan bacaan niat–wudhu–doa wudhu–salam.</p>
+            <p class="sub">Evaluasi pekanan Iqra 1–6 / Al-Quran, hafalan surah pendek, dan urutan bacaan sholat.</p>
             <div class="row">
               <input id="pekanLabel" type="text" placeholder="Label Pekan (mis. Pekan 1 - Jan 2027)" />
-              <select id="mingguanSantriSelect">
-                <option value="">-- Pilih Santri --</option>
-              </select>
+              <select id="mingguanSantriSelect"><option value="">-- Pilih Santri --</option></select>
               <select id="mingguanPredikat">
                 <option value="Lulus Pekan">Lulus Pekan</option>
                 <option value="Mengulang Sebagian">Mengulang Sebagian</option>
@@ -670,27 +638,119 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Pekan</th><th>Santri</th><th>Rata-rata Harian</th><th>Surah Tuntas</th>
+                    <th>Pekan</th><th>Santri</th><th>Input Harian</th><th>Surah Tuntas</th>
                     <th>Status</th><th>Catatan</th>
                   </tr>
                 </thead>
-                <tbody id="mingguanBody">
-                  <tr><td colspan="6">Belum ada evaluasi mingguan.</td></tr>
-                </tbody>
+                <tbody id="mingguanBody"><tr><td colspan="6">Belum ada evaluasi mingguan.</td></tr></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- HALAMAN 4: REKAP & EXPORT -->
+        <!-- HALAMAN 4: UJIAN PERTRIWULAN -->
+        <section id="page-triwulan" class="page-section hidden">
+          <div class="card">
+            <h2>Penilaian Ujian Pertriwulan</h2>
+            <p class="sub">Nilai ujian semester/triwulan (0–100) untuk bacaan Iqra/Al-Quran, hafalan surah, tajwid, dan praktik sholat/wudhu.</p>
+            <div class="row">
+              <select id="triwulanPeriode">
+                <option value="Triwulan 1 (Jan–Mar 2027)">Triwulan 1 (Jan–Mar 2027)</option>
+                <option value="Triwulan 2 (Apr–Jun 2027)">Triwulan 2 (Apr–Jun 2027)</option>
+                <option value="Triwulan 3 (Jul–Sep 2027)">Triwulan 3 (Jul–Sep 2027)</option>
+                <option value="Triwulan 4 (Okt–Des 2027)">Triwulan 4 (Okt–Des 2027)</option>
+              </select>
+              <select id="triwulanSantriSelect"><option value="">-- Pilih Santri --</option></select>
+              <input id="nilaiBacaan" type="number" min="0" max="100" placeholder="Nilai Bacaan (0-100)" />
+              <input id="nilaiHafalan" type="number" min="0" max="100" placeholder="Nilai Hafalan (0-100)" />
+              <input id="nilaiTajwid" type="number" min="0" max="100" placeholder="Nilai Tajwid (0-100)" />
+              <input id="nilaiSholatUjian" type="number" min="0" max="100" placeholder="Nilai Sholat/Wudhu (0-100)" />
+            </div>
+            <div class="row">
+              <textarea id="catatanTriwulan" placeholder="Catatan penguji triwulan & rekomendasi naik jilid/surah..."></textarea>
+            </div>
+            <div class="row">
+              <button id="btnSimpanTriwulan" type="button">Simpan Nilai Ujian Triwulan</button>
+            </div>
+            <div id="triwulanMsg" class="msg"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h2>Daftar Nilai Ujian Pertriwulan</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Periode</th><th>Santri</th><th>Bacaan</th><th>Hafalan</th>
+                    <th>Tajwid</th><th>Sholat/Wudhu</th><th>Rata-rata</th><th>Predikat</th><th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="triwulanBody"><tr><td colspan="9">Belum ada nilai ujian triwulan.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 5: RAPORT BULANAN -->
+        <section id="page-raport" class="page-section hidden">
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <h2>Cetak Raport Bulanan Santri</h2>
+                <p class="sub">Gabungan kehadiran, penilaian harian, evaluasi mingguan, dan ujian triwulan.</p>
+              </div>
+              <div class="row" style="margin-top:0;">
+                <input id="raportBulan" type="month" value="2027-01" />
+                <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
+                <button id="btnPrintRaport" class="sec" type="button">Cetak Raport</button>
+                <button id="btnPdfRaport" type="button">Download PDF Raport</button>
+              </div>
+            </div>
+
+            <div id="raportPreview" class="raport-box">
+              <div class="row-between">
+                <div>
+                  <h3 style="margin:0;">RAPORT SANTRI TPQ DIINUL KARIIM</h3>
+                  <div id="raportMeta" class="sub">Pilih santri untuk melihat preview raport.</div>
+                </div>
+                <span id="raportPredikatBadge" class="badge lulus">-</span>
+              </div>
+
+              <div class="raport-grid">
+                <div class="raport-stat"><small>Kehadiran (H / I / S / A)</small><strong id="rpAbsen">-</strong></div>
+                <div class="raport-stat"><small>Setoran Harian</small><strong id="rpHarian">-</strong></div>
+                <div class="raport-stat"><small>Evaluasi Mingguan</small><strong id="rpMingguan">-</strong></div>
+                <div class="raport-stat"><small>Rata-rata Ujian Triwulan</small><strong id="rpTriwulan">-</strong></div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Aspek Penilaian</th><th>Capaian / Keterangan</th></tr>
+                  </thead>
+                  <tbody id="raportDetailBody">
+                    <tr><td colspan="2">Belum ada data terpilih.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 6: REKAP & EXPORT -->
         <section id="page-rekap" class="page-section hidden">
           <div class="card">
             <h2>Rekap Gabungan &amp; Export</h2>
-            <p class="sub">Unduh data penilaian harian &amp; mingguan ke CSV untuk arsip atau rekap wali santri.</p>
+            <p class="sub">Unduh data penilaian ke CSV, kirim batch ke Apps Script, atau kirim laporan ke grup orang tua santri.</p>
             <div class="row">
               <button id="btnExportCsv" type="button">Download CSV Penilaian</button>
               <button id="btnSyncPenilaian" class="sec" type="button">Kirim Batch ke Apps Script</button>
+              <button id="btnCopyGroupReport" class="wa" type="button">Salin Laporan Grup WA</button>
+              <button id="btnOpenWaGroup" class="wa" type="button">Buka WhatsApp Grup</button>
               <button id="btnHapusNilaiKelas" class="warn" type="button">Hapus Nilai Lokal Kelas Ini</button>
+            </div>
+            <div class="row">
+              <textarea id="groupReportText" placeholder="Preview laporan ringkas untuk grup orang tua santri..."></textarea>
             </div>
             <div id="rekapMsg" class="msg"></div>
             <div class="table-wrap">
@@ -698,7 +758,7 @@
                 <thead>
                   <tr>
                     <th>No</th><th>ID</th><th>Nama Santri</th><th>Hadir</th>
-                    <th>Input Harian</th><th>Input Mingguan</th><th>Status Terakhir</th>
+                    <th>Harian</th><th>Mingguan</th><th>Ujian Triwulan</th><th>Status Terakhir</th>
                   </tr>
                 </thead>
                 <tbody id="rekapBody"></tbody>
@@ -769,8 +829,8 @@
       "An-Nas", "Al-Falaq", "Al-Ikhlas", "Al-Lahab", "An-Nashr",
       "Al-Kafirun", "Al-Kautsar", "Al-Ma'un", "Quraisy", "Al-Fil",
       "Al-Humazah", "Al-'Ashr", "At-Takatsur", "Al-Qari'ah", "Al-'Adiyat",
-      "Az-Zalzalah", "Al-Bayyinah (1-3)", "Al-Qadr", "Al-'Alaq", "At-Tin",
-      "Al-Insyirah", "Ad-Dhuha"
+      "Az-Zalzalah", "Al-Bayyinah (1-3)", "Al-Bayyinah Lengkap", "Al-Qadr",
+      "Al-'Alaq", "At-Tin", "Al-Insyirah", "Ad-Dhuha"
     ];
 
     const SHOLAT_ITEMS = [
@@ -787,7 +847,6 @@
     const hideNonaktifCheck = document.getElementById("hideNonaktifCheck");
     const santriCountInfo = document.getElementById("santriCountInfo");
     const pembinaInfo = document.getElementById("pembinaInfo");
-    const sidebarKelas = document.getElementById("sidebarKelas");
     const mobilePageTitle = document.getElementById("mobilePageTitle");
     const logoImg = document.getElementById("logoImg");
     const statusMsg = document.getElementById("statusMsg");
@@ -831,11 +890,12 @@
     let cooldownTimer = null;
     const scannedTodaySet = new Set();
 
-    // Navigasi Sidebar
     const PAGE_TITLES = {
       absensi: "Absensi & Barcode",
       harian: "Penilaian Harian",
       mingguan: "Penilaian Mingguan",
+      triwulan: "Ujian Pertriwulan",
+      raport: "Raport Bulanan",
       rekap: "Rekap & Export"
     };
 
@@ -851,6 +911,8 @@
       drawerBackdrop.classList.remove("show");
       if (page === "harian") renderHarianTable();
       if (page === "mingguan") renderMingguanTable();
+      if (page === "triwulan") renderTriwulanTable();
+      if (page === "raport") renderRaportPreview();
       if (page === "rekap") renderRekapTable();
     }
 
@@ -867,7 +929,6 @@
     });
     btnMobileRefresh.addEventListener("click", () => loadInitData(sheetSelect.value));
 
-    // Render Checklist Surah & Sholat
     function initChecklists() {
       document.getElementById("surahChecklist").innerHTML = SURAH_ITEMS.map((item) =>
         `<label><input type="checkbox" class="surah-cb" value="${escapeHtml(item)}" /><span>${escapeHtml(item)}</span></label>`
@@ -885,15 +946,20 @@
         return {
           key,
           harian: Array.isArray(parsed.harian) ? parsed.harian : [],
-          mingguan: Array.isArray(parsed.mingguan) ? parsed.mingguan : []
+          mingguan: Array.isArray(parsed.mingguan) ? parsed.mingguan : [],
+          triwulan: Array.isArray(parsed.triwulan) ? parsed.triwulan : []
         };
       } catch (_) {
-        return { key, harian: [], mingguan: [] };
+        return { key, harian: [], mingguan: [], triwulan: [] };
       }
     }
 
     function savePenilaianStorage(data) {
-      localStorage.setItem(data.key, JSON.stringify({ harian: data.harian, mingguan: data.mingguan }));
+      localStorage.setItem(data.key, JSON.stringify({
+        harian: data.harian,
+        mingguan: data.mingguan,
+        triwulan: data.triwulan
+      }));
     }
 
     function getExecUrl() {
@@ -992,7 +1058,6 @@
         const activeSheet = sheets.includes(data.sheetAktif) ? data.sheetAktif : (sheets.includes(targetSheet) ? targetSheet : sheets[0]);
 
         sheetSelect.innerHTML = sheets.map((s) => `<option value="${escapeHtml(s)}"${s === activeSheet ? " selected" : ""}>${escapeHtml(s)}</option>`).join("");
-        sidebarKelas.textContent = activeSheet;
         pembinaInfo.textContent = COPYRIGHT_TEXT;
 
         santriList = Array.isArray(data.santri) ? data.santri : [];
@@ -1007,10 +1072,14 @@
         santriSelect.innerHTML = optionsHtml;
         document.getElementById("nilaiSantriSelect").innerHTML = optionsHtml;
         document.getElementById("mingguanSantriSelect").innerHTML = optionsHtml;
+        document.getElementById("triwulanSantriSelect").innerHTML = optionsHtml;
+        document.getElementById("raportSantriSelect").innerHTML = optionsHtml;
 
         renderTabelSantri();
         renderHarianTable();
         renderMingguanTable();
+        renderTriwulanTable();
+        renderRaportPreview();
         renderRekapTable();
       } catch (err) {
         pembinaInfo.textContent = COPYRIGHT_TEXT;
@@ -1073,7 +1142,7 @@
       });
     }
 
-    // Penilaian Harian & Mingguan Handlers
+    // Penilaian Harian
     document.getElementById("btnSimpanHarian").addEventListener("click", () => {
       const sel = document.getElementById("nilaiSantriSelect");
       const nama = sel.options[sel.selectedIndex]?.dataset?.nama || sel.value;
@@ -1118,9 +1187,7 @@
       }
       body.innerHTML = store.harian.map((row) => `
         <tr>
-          <td>${escapeHtml(row.tanggal)}</td>
-          <td>${escapeHtml(row.nama)}</td>
-          <td>${escapeHtml(row.iqra)}</td>
+          <td>${escapeHtml(row.tanggal)}</td><td>${escapeHtml(row.nama)}</td><td>${escapeHtml(row.iqra)}</td>
           <td>${escapeHtml(row.surah.length ? `${row.surah.length} surah (${row.surahStatus})` : row.surahStatus)}</td>
           <td>${escapeHtml(`${row.sholatNilai} (${row.sholat.length}/13)`)}</td>
           <td>${escapeHtml(row.catatan || "-")}</td>
@@ -1132,10 +1199,10 @@
       const store = getPenilaianStorage();
       store.harian = store.harian.filter((r) => r.id !== id);
       savePenilaianStorage(store);
-      renderHarianTable();
-      renderRekapTable();
+      renderHarianTable(); renderRekapTable();
     };
 
+    // Penilaian Mingguan
     document.getElementById("btnSimpanMingguan").addEventListener("click", () => {
       const sel = document.getElementById("mingguanSantriSelect");
       const nama = sel.options[sel.selectedIndex]?.dataset?.nama || sel.value;
@@ -1148,17 +1215,11 @@
       const predikat = document.getElementById("mingguanPredikat").value;
 
       store.mingguan.unshift({
-        id: Date.now(),
-        pekan,
-        nama,
-        jumlahHarian: harianSantri.length,
-        totalSurah,
-        predikat,
+        id: Date.now(), pekan, nama, jumlahHarian: harianSantri.length, totalSurah, predikat,
         catatan: document.getElementById("catatanMingguan").value.trim()
       });
       savePenilaianStorage(store);
-      renderMingguanTable();
-      renderRekapTable();
+      renderMingguanTable(); renderRekapTable();
       showMsg(document.getElementById("mingguanMsg"), `Evaluasi mingguan ${nama} tersimpan.`);
     });
 
@@ -1178,29 +1239,150 @@
       }).join("");
     }
 
+    // Ujian Pertriwulan
+    document.getElementById("btnSimpanTriwulan").addEventListener("click", () => {
+      const sel = document.getElementById("triwulanSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || sel.value;
+      if (!nama) return showMsg(document.getElementById("triwulanMsg"), "Pilih santri terlebih dahulu.", true);
+
+      const bacaan = Number(document.getElementById("nilaiBacaan").value || 0);
+      const hafalan = Number(document.getElementById("nilaiHafalan").value || 0);
+      const tajwid = Number(document.getElementById("nilaiTajwid").value || 0);
+      const sholat = Number(document.getElementById("nilaiSholatUjian").value || 0);
+      const rata = Math.round(((bacaan + hafalan + tajwid + sholat) / 4) * 10) / 10;
+      const predikat = rata >= 85 ? "Mumtaz (A)" : rata >= 75 ? "Jayyid (B)" : "Perlu Pembinaan";
+
+      const store = getPenilaianStorage();
+      store.triwulan.unshift({
+        id: Date.now(),
+        periode: document.getElementById("triwulanPeriode").value,
+        nama, bacaan, hafalan, tajwid, sholat, rata, predikat,
+        catatan: document.getElementById("catatanTriwulan").value.trim()
+      });
+      savePenilaianStorage(store);
+      renderTriwulanTable(); renderRekapTable(); renderRaportPreview();
+      showMsg(document.getElementById("triwulanMsg"), `Nilai ujian triwulan ${nama} tersimpan (Rata-rata: ${rata}).`);
+    });
+
+    function renderTriwulanTable() {
+      const store = getPenilaianStorage();
+      const body = document.getElementById("triwulanBody");
+      if (!store.triwulan.length) {
+        body.innerHTML = '<tr><td colspan="9">Belum ada nilai ujian triwulan.</td></tr>';
+        return;
+      }
+      body.innerHTML = store.triwulan.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.periode)}</td><td>${escapeHtml(r.nama)}</td><td>${r.bacaan}</td><td>${r.hafalan}</td>
+          <td>${r.tajwid}</td><td>${r.sholat}</td><td><strong>${r.rata}</strong></td><td>${escapeHtml(r.predikat)}</td>
+          <td>${escapeHtml(r.catatan || "-")}</td>
+        </tr>`).join("");
+    }
+
+    // Raport Bulanan
+    document.getElementById("raportSantriSelect").addEventListener("change", renderRaportPreview);
+    document.getElementById("raportBulan").addEventListener("change", renderRaportPreview);
+
+    function renderRaportPreview() {
+      const sel = document.getElementById("raportSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
+      const bulan = document.getElementById("raportBulan").value || "-";
+      const st = santriList.find((s) => s.nama === nama);
+      const store = getPenilaianStorage();
+
+      if (!st) {
+        document.getElementById("raportMeta").textContent = "Pilih santri untuk melihat preview raport.";
+        document.getElementById("rpAbsen").textContent = "-";
+        document.getElementById("rpHarian").textContent = "-";
+        document.getElementById("rpMingguan").textContent = "-";
+        document.getElementById("rpTriwulan").textContent = "-";
+        document.getElementById("raportDetailBody").innerHTML = '<tr><td colspan="2">Belum ada data terpilih.</td></tr>';
+        return;
+      }
+
+      const hList = store.harian.filter((h) => h.nama === nama);
+      const mList = store.mingguan.filter((m) => m.nama === nama);
+      const tList = store.triwulan.filter((t) => t.nama === nama);
+      const surahSet = new Set(hList.flatMap((h) => h.surah || []));
+      const avgTriwulan = tList.length
+        ? (tList.reduce((acc, t) => acc + Number(t.rata || 0), 0) / tList.length).toFixed(1)
+        : "-";
+
+      document.getElementById("raportMeta").textContent = `Santri: ${st.nama} | Kelas: ${sheetSelect.value} | Bulan: ${bulan}`;
+      document.getElementById("rpAbsen").textContent = `${st.hadir ?? 0} / ${st.izin ?? 0} / ${st.sakit ?? 0} / ${st.alpa ?? 0}`;
+      document.getElementById("rpHarian").textContent = `${hList.length} setoran`;
+      document.getElementById("rpMingguan").textContent = `${mList.length} evaluasi`;
+      document.getElementById("rpTriwulan").textContent = String(avgTriwulan);
+      document.getElementById("raportPredikatBadge").textContent = tList[0]?.predikat || "Aktif";
+
+      const iqraTerakhir = hList[0]?.iqra || "-";
+      const sholatTerakhir = hList[0] ? `${hList[0].sholatNilai} (${hList[0].sholat.length}/13)` : "-";
+      const catatanTerakhir = tList[0]?.catatan || mList[0]?.catatan || hList[0]?.catatan || "-";
+
+      document.getElementById("raportDetailBody").innerHTML = `
+        <tr><td>Bacaan Iqra / Al-Quran Terakhir</td><td>${escapeHtml(iqraTerakhir)}</td></tr>
+        <tr><td>Hafalan Surah Pendek Tuntas</td><td>${surahSet.size} surah (${escapeHtml(Array.from(surahSet).slice(0, 8).join(", ") || "-")})</td></tr>
+        <tr><td>Praktik Wudhu &amp; Bacaan Sholat</td><td>${escapeHtml(sholatTerakhir)}</td></tr>
+        <tr><td>Catatan Pembina / Penguji</td><td>${escapeHtml(catatanTerakhir)}</td></tr>
+      `;
+    }
+
+    document.getElementById("btnPrintRaport").addEventListener("click", () => {
+      const box = document.getElementById("raportPreview");
+      printArea.innerHTML = `<div class="print-page"><div style="width:100%;max-width:720px;">${box.outerHTML}</div></div>`;
+      window.print();
+    });
+
+    document.getElementById("btnPdfRaport").addEventListener("click", async () => {
+      const box = document.getElementById("raportPreview");
+      const nama = document.getElementById("raportSantriSelect").options[document.getElementById("raportSantriSelect").selectedIndex]?.dataset?.nama || "Santri";
+      const canvas = await html2canvas(box, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+      const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      addElementFittedToPdfPage(pdf, canvas, 12);
+      pdf.save(`Raport_${sanitizeFilename(nama)}_${document.getElementById("raportBulan").value || "2027"}.pdf`);
+    });
+
+    // Rekap, Batch Apps Script & Laporan Grup WA
+    function buildGroupReportText() {
+      const store = getPenilaianStorage();
+      const aktif = santriList.filter(isSantriAktif);
+      const totalHadir = aktif.reduce((s, x) => s + Number(x.hadir || 0), 0);
+      const lines = [
+        `Assalamu'alaikum Ayah/Bunda, berikut laporan ringkas kelas *${sheetSelect.value}* (TPQ Diinul Kariim):`,
+        `- Santri Aktif: ${aktif.length} | Total Hadir: ${totalHadir}`,
+        `- Setoran Harian Tercatat: ${store.harian.length} | Evaluasi Mingguan: ${store.mingguan.length} | Ujian Triwulan: ${store.triwulan.length}`,
+        `Link Izin: ${getExecUrl()}?page=izin&sheet=${encodeURIComponent(sheetSelect.value)}`
+      ];
+      return lines.join("\n");
+    }
+
     function renderRekapTable() {
       const store = getPenilaianStorage();
       const body = document.getElementById("rekapBody");
+      document.getElementById("groupReportText").value = buildGroupReportText();
       if (!santriList.length) {
-        body.innerHTML = '<tr><td colspan="7">Memuat santri...</td></tr>';
+        body.innerHTML = '<tr><td colspan="8">Memuat santri...</td></tr>';
         return;
       }
       body.innerHTML = santriList.map((st, i) => {
         const hCount = store.harian.filter((h) => h.nama === st.nama).length;
         const mList = store.mingguan.filter((m) => m.nama === st.nama);
-        const lastStatus = mList[0]?.predikat || (hCount ? "Aktif Dinilai" : "Belum Dinilai");
+        const tList = store.triwulan.filter((t) => t.nama === st.nama);
+        const lastStatus = tList[0]?.predikat || mList[0]?.predikat || (hCount ? "Aktif Dinilai" : "Belum Dinilai");
         return `<tr>
           <td>${i + 1}</td><td>${escapeHtml(st.idPendek || "-")}</td><td>${escapeHtml(st.nama)}</td>
-          <td>${escapeHtml(st.hadir ?? 0)}</td><td>${hCount}</td><td>${mList.length}</td><td>${escapeHtml(lastStatus)}</td>
+          <td>${escapeHtml(st.hadir ?? 0)}</td><td>${hCount}</td><td>${mList.length}</td><td>${tList.length}</td>
+          <td>${escapeHtml(lastStatus)}</td>
         </tr>`;
       }).join("");
     }
 
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       const store = getPenilaianStorage();
-      const rows = [["Tipe", "Tanggal/Pekan", "Santri", "Iqra/Jumlah", "Surah", "Sholat/Status", "Catatan"]];
+      const rows = [["Tipe", "Periode/Tanggal", "Santri", "Ringkasan", "Detail", "Predikat", "Catatan"]];
       store.harian.forEach((h) => rows.push(["Harian", h.tanggal, h.nama, h.iqra, (h.surah || []).join("; "), h.sholatNilai, h.catatan || ""]));
       store.mingguan.forEach((m) => rows.push(["Mingguan", m.pekan, m.nama, `${m.jumlahHarian}x`, `${m.totalSurah} surah`, m.predikat, m.catatan || ""]));
+      store.triwulan.forEach((t) => rows.push(["Triwulan", t.periode, t.nama, `Rata ${t.rata}`, `B:${t.bacaan} H:${t.hafalan} T:${t.tajwid} S:${t.sholat}`, t.predikat, t.catatan || ""]));
       const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -1212,29 +1394,51 @@
 
     document.getElementById("btnSyncPenilaian").addEventListener("click", async () => {
       const store = getPenilaianStorage();
+      const payload = {
+        action: "simpanPenilaian",
+        namaSheet: sheetSelect.value,
+        harian: store.harian,
+        mingguan: store.mingguan,
+        triwulan: store.triwulan
+      };
       try {
         const res = await fetch(getExecUrl(), {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "simpanPenilaian", namaSheet: sheetSelect.value, harian: store.harian, mingguan: store.mingguan })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
-        showMsg(document.getElementById("rekapMsg"), data.pesan || "Batch penilaian dikirim.", !data.sukses);
+        showMsg(document.getElementById("rekapMsg"), data.pesan || "Batch penilaian (harian, mingguan, triwulan) berhasil dikirim.", !data.sukses);
       } catch (err) {
-        showMsg(document.getElementById("rekapMsg"), `Gagal kirim ke Apps Script: ${err.message} (data tetap aman di lokal)`, true);
+        showMsg(document.getElementById("rekapMsg"), `Gagal kirim ke Apps Script: ${err.message} (data tetap tersimpan di lokal)`, true);
       }
+    });
+
+    document.getElementById("btnCopyGroupReport").addEventListener("click", async () => {
+      const text = document.getElementById("groupReportText").value || buildGroupReportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showMsg(document.getElementById("rekapMsg"), "Laporan grup orang tua disalin ke clipboard.");
+      } catch (_) {
+        prompt("Salin laporan grup berikut:", text);
+      }
+    });
+
+    document.getElementById("btnOpenWaGroup").addEventListener("click", () => {
+      const text = encodeURIComponent(document.getElementById("groupReportText").value || buildGroupReportText());
+      window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
     });
 
     document.getElementById("btnHapusNilaiKelas").addEventListener("click", () => {
       if (!confirm(`Hapus semua penilaian lokal untuk kelas ${sheetSelect.value}?`)) return;
       const store = getPenilaianStorage();
-      store.harian = []; store.mingguan = [];
+      store.harian = []; store.mingguan = []; store.triwulan = [];
       savePenilaianStorage(store);
-      renderHarianTable(); renderMingguanTable(); renderRekapTable();
+      renderHarianTable(); renderMingguanTable(); renderTriwulanTable(); renderRaportPreview(); renderRekapTable();
       showMsg(document.getElementById("rekapMsg"), "Penilaian lokal kelas dihapus.");
     });
 
-    // Absensi & Kamera 1x Scan Terkunci (dipertahankan)
+    // Absensi & Kamera 1x Scan Terkunci
     async function simpanAbsensi(kodeInput, statusVal, sumber = "manual") {
       const kode = String(kodeInput || "").trim();
       const status = String(statusVal || "Hadir").trim();

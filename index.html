@@ -274,20 +274,37 @@
       cursor: pointer;
     }
 
-    /* Format Raport Resmi TPQ Diinul Kariim */
+    /* Form Input Manual Raport */
     .raport-editor {
-      margin-top: 12px;
-      padding: 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 14px;
       background: #f8fafc;
+      margin-top: 12px;
     }
+    .raport-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .raport-editor-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Format Raport Resmi TPQ Diinul Kariim */
     .raport-sheet {
       border: 2px solid #0f3d39;
       border-radius: 8px;
       padding: 24px;
       background: #ffffff;
       margin-top: 14px;
+      color: #0f172a;
     }
     .raport-kop {
       display: flex;
@@ -295,6 +312,7 @@
       align-items: center;
       border-bottom: 3px double #0f3d39;
       padding-bottom: 12px;
+      text-align: left;
     }
     .raport-kop img {
       width: 62px;
@@ -304,71 +322,76 @@
       object-fit: cover;
       flex-shrink: 0;
     }
-    .raport-kop-title { margin: 0; font-size: 1.2rem; color: #0f3d39; letter-spacing: 0.03em; font-weight: 800; }
-    .raport-kop-addr { margin: 2px 0 0; font-size: 0.85rem; color: #334155; line-height: 1.35; }
-    .raport-banner {
-      margin-top: 12px;
+    .raport-kop-title { margin: 0; font-size: 1.15rem; color: #0f3d39; letter-spacing: 0.02em; }
+    .raport-kop-sub { margin: 2px 0 0; font-size: 0.86rem; color: #334155; }
+    .raport-heading {
       text-align: center;
-      border-top: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 8px 10px;
-      background: #f0fdfa;
+      margin: 14px 0 10px;
     }
-    .raport-banner strong { display: block; font-size: 1.02rem; color: #0f3d39; }
-    .raport-banner span { font-size: 0.86rem; color: #475569; }
-    .raport-sec-title { margin: 14px 0 6px; font-size: 0.94rem; font-weight: 700; color: #0f3d39; }
+    .raport-heading h3 { margin: 0; font-size: 1.05rem; color: #0f3d39; }
+    .raport-heading p { margin: 2px 0 0; font-size: 0.88rem; color: #334155; }
+    .raport-section-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f3d39;
+      margin: 14px 0 6px;
+    }
     .raport-identitas {
       display: grid;
       grid-template-columns: repeat(2, minmax(220px, 1fr));
-      gap: 5px 18px;
-      font-size: 0.89rem;
+      gap: 6px 18px;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
     }
     .raport-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.87rem; }
     .raport-table th, .raport-table td {
       border: 1px solid #94a3b8;
-      padding: 8px 10px;
+      padding: 7px 9px;
       white-space: normal;
       vertical-align: top;
     }
-    .raport-table th { background: #f1f5f9; color: #0f172a; }
-    .raport-predikat-legend {
+    .raport-table th { background: #eef6f5; color: #0f3d39; text-align: left; }
+    .raport-ket {
       margin-top: 8px;
       font-size: 0.83rem;
-      color: #475569;
+      color: #334155;
     }
     .raport-absen-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 6px;
-      font-size: 0.88rem;
-    }
-    .raport-absen-box {
-      border: 1px solid #94a3b8;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 8px 10px;
       background: #f8fafc;
+      font-size: 0.9rem;
     }
     .raport-catatan {
-      margin-top: 8px;
+      margin-top: 6px;
       border: 1px solid #94a3b8;
       border-radius: 6px;
       padding: 10px 12px;
       background: #f8fafc;
-      font-size: 0.88rem;
+      font-size: 0.89rem;
       line-height: 1.5;
     }
     .raport-ttd {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 18px 24px;
-      margin-top: 20px;
+      margin-top: 18px;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
-    .raport-ttd-full { grid-column: 1 / -1; max-width: 340px; margin: 4px auto 0; width: 100%; }
+    .raport-ttd-full {
+      grid-column: 1 / -1;
+      max-width: 340px;
+      margin: 6px auto 0;
+    }
     .ttd-space { height: 54px; }
-    .ttd-cap { font-size: 0.78rem; color: #64748b; margin-bottom: 4px; }
 
     .modal {
       position: fixed;
@@ -465,7 +488,6 @@
       }
       .print-page:last-child { page-break-after: auto; break-after: auto; }
       .print-page .card-sheet { width: 100%; max-width: 540px; margin-top: 0; }
-      .print-page .raport-sheet { width: 100%; max-width: 780px; margin-top: 0; }
     }
   </style>
 </head>
@@ -765,37 +787,79 @@
           </div>
         </section>
 
-        <!-- HALAMAN 5: RAPORT SANTRI (FORMAT RESMI TPQ DIINUL KARIIM) -->
+        <!-- HALAMAN 5: RAPORT SANTRI -->
         <section id="page-raport" class="page-section hidden">
           <div class="card">
             <div class="row-between">
-              <h2>Raport Santri</h2>
+              <h2>Raport Santri (Sinkron Absensi &amp; Penilaian)</h2>
               <div class="row" style="margin-top:0;">
-                <select id="raportPeriode">
-                  <option value="Semester Genap • Tahun Ajaran 2026/2027">Semester Genap • TA 2026/2027</option>
-                  <option value="Semester Ganjil • Tahun Ajaran 2026/2027">Semester Ganjil • TA 2026/2027</option>
-                  <option value="Triwulan 1 (Jan–Mar 2027)">Triwulan 1 (Jan–Mar 2027)</option>
-                  <option value="Triwulan 2 (Apr–Jun 2027)">Triwulan 2 (Apr–Jun 2027)</option>
-                </select>
                 <select id="raportSantriSelect"><option value="">-- Pilih Santri --</option></select>
+                <button id="btnSaveRaportManual" type="button">Simpan Isian Raport</button>
                 <button id="btnPrintRaport" class="sec" type="button">Cetak Raport</button>
                 <button id="btnPdfRaport" type="button">Download PDF Raport</button>
               </div>
             </div>
 
             <div class="raport-editor">
-              <h3>Penyesuaian Pengesahan &amp; Adab Santri (Sinkron per Kelas)</h3>
-              <div class="row" style="margin-top:6px;">
-                <input id="rpInputWaliKelas" type="text" placeholder="Nama Wali Kelas / Pembimbing (mis. Ust. Ahmad)" />
-                <input id="rpInputMudir" type="text" placeholder="Nama Mudir / Pimpinan TPQ" />
-                <input id="rpInputAdabNilai" type="number" min="0" max="100" placeholder="Nilai Adab & Akhlak (0-100)" style="max-width:190px;" />
-                <input id="rpInputAdabKet" type="text" placeholder="Catatan adab, akhlak & kedisiplinan" />
+              <strong>Input Manual Identitas, Nilai &amp; Catatan (Tersinkron ke Raport)</strong>
+              <div class="raport-editor-grid">
+                <label>Periode
+                  <input id="inPeriode" type="text" value="Semester Genap • Tahun Ajaran 2026/2027" />
+                </label>
+                <label>NIS / No. Induk (Manual)
+                  <input id="inNis" type="text" placeholder="Contoh: TPQ-001" />
+                </label>
+                <label>ID / Kelas / Jilid / Halaqah (Manual)
+                  <input id="inKelasManual" type="text" placeholder="Contoh: Jilid 3 / Kelas A" />
+                </label>
+                <label>Wali Kelas / Pembimbing
+                  <input id="inWaliKelas" type="text" placeholder="Nama Ustaz/Ustazah" />
+                </label>
+                <label>Mudir / Pimpinan TPQ
+                  <input id="inMudir" type="text" placeholder="Nama Pimpinan TPQ" />
+                </label>
               </div>
-              <div class="row">
-                <textarea id="rpInputCatatan" placeholder="Catatan pembimbing / wali kelas (kosongkan untuk otomatis dari evaluasi/ujian)..." style="min-height:58px;"></textarea>
-                <button id="btnSimpanMetaRaport" class="sec" type="button">Simpan Meta Raport</button>
+
+              <div class="raport-editor-grid">
+                <label>1. Nilai Bacaan Al-Qur'an / Iqra / Tilawati
+                  <input id="inNilai1" type="number" min="0" max="100" placeholder="0-100" />
+                </label>
+                <label>2. Nilai Tajwid &amp; Gharib
+                  <input id="inNilai2" type="number" min="0" max="100" placeholder="0-100" />
+                </label>
+                <label>3. Nilai Hafalan Juz'amma / Surah Pilihan
+                  <input id="inNilai3" type="number" min="0" max="100" placeholder="0-100" />
+                </label>
+                <label>4. Nilai Doa Harian &amp; Bacaan Shalat
+                  <input id="inNilai4" type="number" min="0" max="100" placeholder="0-100" />
+                </label>
+                <label>5. Nilai Adab, Akhlak &amp; Kedisiplinan
+                  <input id="inNilai5" type="number" min="0" max="100" placeholder="0-100" />
+                </label>
               </div>
-              <div id="raportMetaMsg" class="msg"></div>
+
+              <div class="raport-editor-grid">
+                <label>Deskripsi 1 (Bacaan)
+                  <input id="inDesc1" type="text" placeholder="Ketepatan makhraj, kelancaran, dan tartil" />
+                </label>
+                <label>Deskripsi 2 (Tajwid)
+                  <input id="inDesc2" type="text" placeholder="Penerapan hukum bacaan" />
+                </label>
+                <label>Deskripsi 3 (Hafalan)
+                  <input id="inDesc3" type="text" placeholder="Contoh: Lancar s.d. QS. An-Naba" />
+                </label>
+                <label>Deskripsi 4 (Doa &amp; Shalat)
+                  <input id="inDesc4" type="text" placeholder="Hafalan dan praktik" />
+                </label>
+                <label>Deskripsi 5 (Adab)
+                  <input id="inDesc5" type="text" placeholder="Sikap di majelis dan pergaulan" />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <textarea id="inCatatanRaport" placeholder="Evaluasi singkat perkembangan santri selama Semester Genap serta saran pembiasaan mengaji dan murajaah di rumah."></textarea>
+              </div>
+              <div id="raportMsg" class="msg"></div>
             </div>
 
             <div id="raportPreview" class="raport-sheet">
@@ -803,36 +867,34 @@
                 <img id="raportLogo" src="./logo-tpq-dk.ico" alt="Logo TPQ" />
                 <div>
                   <h3 class="raport-kop-title">TPQ DIINUL KARIIM</h3>
-                  <div class="raport-kop-addr">
-                    Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim<br />
-                    Kec. Biringkanaya, Kota Makassar
-                  </div>
+                  <div class="raport-kop-sub">Kompleks Angkasa Pura Sudiang, Masjid Diinul Kariim</div>
+                  <div class="raport-kop-sub">Kec. Biringkanaya, Kota Makassar</div>
                 </div>
               </div>
 
-              <div class="raport-banner">
-                <strong>LAPORAN HASIL BELAJAR SANTRI (RAPORT)</strong>
-                <span id="rpBannerPeriode">Periode: Semester Genap • Tahun Ajaran 2026/2027</span>
+              <div class="raport-heading">
+                <h3>LAPORAN HASIL BELAJAR SANTRI (RAPORT)</h3>
+                <p id="rpPeriodeText">Periode: Semester Genap • Tahun Ajaran 2026/2027</p>
               </div>
 
-              <div class="raport-sec-title">A. Identitas Santri</div>
+              <div class="raport-section-title">A. Identitas Santri</div>
               <div class="raport-identitas">
                 <div><strong>Nama Santri:</strong> <span id="rpNama">-</span></div>
                 <div><strong>NIS / No. Induk:</strong> <span id="rpNis">-</span></div>
                 <div><strong>Kelas / Jilid / Halaqah:</strong> <span id="rpKelas">-</span></div>
-                <div><strong>Semester:</strong> <span id="rpSemester">Genap</span></div>
-                <div><strong>Tahun Ajaran:</strong> <span id="rpTahunAjaran">2026/2027</span></div>
+                <div><strong>Semester:</strong> Genap</div>
+                <div><strong>Tahun Ajaran:</strong> 2026/2027</div>
                 <div><strong>Wali Kelas / Pembimbing:</strong> <span id="rpWaliKelas">-</span></div>
               </div>
 
-              <div class="raport-sec-title">B. Capaian Hasil Belajar</div>
+              <div class="raport-section-title">B. Capaian Hasil Belajar</div>
               <table class="raport-table">
                 <thead>
                   <tr>
                     <th style="width:6%;">No</th>
-                    <th style="width:28%;">Bidang / Mata Pelajaran</th>
+                    <th style="width:27%;">Bidang / Mata Pelajaran</th>
                     <th style="width:12%;">Nilai Angka</th>
-                    <th style="width:11%;">Predikat</th>
+                    <th style="width:10%;">Predikat</th>
                     <th>Deskripsi Capaian</th>
                   </tr>
                 </thead>
@@ -840,37 +902,37 @@
                   <tr><td colspan="5">Pilih santri untuk menampilkan raport.</td></tr>
                 </tbody>
               </table>
-              <div class="raport-predikat-legend">
+              <div class="raport-ket">
                 <strong>Keterangan Predikat:</strong> A = Sangat Baik (90–100) • B = Baik (80–89) • C = Cukup (70–79) • D = Perlu Bimbingan (&lt;70)
               </div>
 
-              <div class="raport-sec-title">C. Rekapitulasi Kehadiran</div>
+              <div class="raport-section-title">C. Rekapitulasi Kehadiran</div>
               <div class="raport-absen-grid">
-                <div class="raport-absen-box"><strong>Sakit:</strong> <span id="rpSakit">0</span> hari</div>
-                <div class="raport-absen-box"><strong>Izin:</strong> <span id="rpIzin">0</span> hari</div>
-                <div class="raport-absen-box"><strong>Alpa / Tanpa Keterangan:</strong> <span id="rpAlpa">0</span> hari</div>
+                <div><strong>Sakit:</strong> <span id="rpSakit">0</span> hari</div>
+                <div><strong>Izin:</strong> <span id="rpIzin">0</span> hari</div>
+                <div><strong>Alpa / Tanpa Keterangan:</strong> <span id="rpAlpa">0</span> hari</div>
               </div>
 
-              <div class="raport-sec-title">D. Catatan Pembimbing / Wali Kelas</div>
-              <div class="raport-catatan" id="rpCatatan">-</div>
+              <div class="raport-section-title">D. Catatan Pembimbing / Wali Kelas</div>
+              <div id="rpCatatan" class="raport-catatan">-</div>
 
-              <div class="raport-sec-title">E. Pengesahan</div>
+              <div class="raport-section-title">E. Pengesahan</div>
               <div class="raport-ttd">
                 <div>
-                  <div>Mengetahui, Orang Tua / Wali Santri</div>
+                  <div>Mengetahui,<br />Orang Tua / Wali Santri</div>
                   <div class="ttd-space"></div>
-                  <div>( ................................... )</div>
+                  <div>( ................................. )</div>
                 </div>
                 <div>
                   <div>Wali Kelas / Pembimbing</div>
                   <div class="ttd-space"></div>
-                  <div id="rpTtdWali">( ................................... )</div>
+                  <div>( <span id="rpTtdWali">.................................</span> )</div>
                 </div>
                 <div class="raport-ttd-full">
-                  <div>Menyetujui, Mudir / Pimpinan TPQ Diinul Kariim</div>
-                  <div class="ttd-cap">Cap / Stempel TPQ</div>
+                  <div>Menyetujui,<br />Mudir / Pimpinan TPQ Diinul Kariim</div>
                   <div class="ttd-space"></div>
-                  <div id="rpTtdMudir">( ................................... )</div>
+                  <div>( <span id="rpTtdMudir">.................................</span> )</div>
+                  <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">Cap / Stempel TPQ</div>
                 </div>
               </div>
             </div>
@@ -1045,7 +1107,7 @@
       if (page === "harian") renderHarianTable();
       if (page === "mingguan") renderMingguanTable();
       if (page === "triwulan") renderTriwulanTable();
-      if (page === "raport") { syncRaportMetaInputs(); renderRaportPreview(); }
+      if (page === "raport") { syncEditorFromSelectedSantri(); renderRaportPreview(); }
       if (page === "rekap") renderRekapTable();
     }
 
@@ -1081,15 +1143,10 @@
           harian: Array.isArray(parsed.harian) ? parsed.harian : [],
           mingguan: Array.isArray(parsed.mingguan) ? parsed.mingguan : [],
           triwulan: Array.isArray(parsed.triwulan) ? parsed.triwulan : [],
-          raportMeta: parsed.raportMeta && typeof parsed.raportMeta === "object"
-            ? parsed.raportMeta
-            : { waliKelas: "", mudir: "", adabNilai: "", adabKet: "", catatan: "" }
+          raportManual: parsed.raportManual && typeof parsed.raportManual === "object" ? parsed.raportManual : {}
         };
       } catch (_) {
-        return {
-          key, harian: [], mingguan: [], triwulan: [],
-          raportMeta: { waliKelas: "", mudir: "", adabNilai: "", adabKet: "", catatan: "" }
-        };
+        return { key, harian: [], mingguan: [], triwulan: [], raportManual: {} };
       }
     }
 
@@ -1098,7 +1155,7 @@
         harian: data.harian,
         mingguan: data.mingguan,
         triwulan: data.triwulan,
-        raportMeta: data.raportMeta || { waliKelas: "", mudir: "", adabNilai: "", adabKet: "", catatan: "" }
+        raportManual: data.raportManual || {}
       }));
     }
 
@@ -1135,6 +1192,14 @@
     function getTodayKey(kode) {
       const d = new Date();
       return `${sheetSelect.value}|${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}|${String(kode || "").trim().toLowerCase()}`;
+    }
+    function calcPredikat(nilai) {
+      if (nilai === "" || nilai === null || nilai === undefined || Number.isNaN(Number(nilai))) return "-";
+      const n = Number(nilai);
+      if (n >= 90) return "A";
+      if (n >= 80) return "B";
+      if (n >= 70) return "C";
+      return "D";
     }
     function playScanFeedback() {
       try {
@@ -1220,7 +1285,7 @@
         renderHarianTable();
         renderMingguanTable();
         renderTriwulanTable();
-        syncRaportMetaInputs();
+        syncEditorFromSelectedSantri();
         renderRaportPreview();
         renderRekapTable();
       } catch (err) {
@@ -1421,166 +1486,135 @@
         </tr>`).join("");
     }
 
-    // Raport Santri (Format Resmi TPQ Diinul Kariim)
-    function predikatHuruf(nilai) {
-      if (nilai === "" || nilai == null || Number.isNaN(Number(nilai))) return "-";
-      const n = Number(nilai);
-      if (n >= 90) return "A";
-      if (n >= 80) return "B";
-      if (n >= 70) return "C";
-      return "D";
+    // Raport Santri (Sinkron Absensi + Input Manual ID/Kelas/Nilai)
+    function syncEditorFromSelectedSantri() {
+      const sel = document.getElementById("raportSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
+      const st = santriList.find((s) => s.nama === nama);
+      const store = getPenilaianStorage();
+      const saved = (nama && store.raportManual[nama]) || {};
+      const tLatest = store.triwulan.find((t) => t.nama === nama);
+      const hLatest = store.harian.find((h) => h.nama === nama);
+      const surahSet = new Set(store.harian.filter((h) => h.nama === nama).flatMap((h) => h.surah || []));
+
+      document.getElementById("inPeriode").value = saved.periode || "Semester Genap • Tahun Ajaran 2026/2027";
+      document.getElementById("inNis").value = saved.nis || (st ? st.idPendek || "" : "");
+      document.getElementById("inKelasManual").value = saved.kelasManual || sheetSelect.value || "";
+      document.getElementById("inWaliKelas").value = saved.waliKelas || pembinaMap[sheetSelect.value] || "";
+      document.getElementById("inMudir").value = saved.mudir || "";
+
+      document.getElementById("inNilai1").value = saved.nilai1 ?? (tLatest ? tLatest.bacaan : "");
+      document.getElementById("inNilai2").value = saved.nilai2 ?? (tLatest ? tLatest.tajwid : "");
+      document.getElementById("inNilai3").value = saved.nilai3 ?? (tLatest ? tLatest.hafalan : "");
+      document.getElementById("inNilai4").value = saved.nilai4 ?? (tLatest ? tLatest.sholat : "");
+      document.getElementById("inNilai5").value = saved.nilai5 ?? "";
+
+      document.getElementById("inDesc1").value = saved.desc1 || (hLatest ? hLatest.iqra : "");
+      document.getElementById("inDesc2").value = saved.desc2 || "";
+      document.getElementById("inDesc3").value = saved.desc3 || (surahSet.size ? `Lancar s.d. ${Array.from(surahSet).slice(-1)[0]} (${surahSet.size} surah)` : "");
+      document.getElementById("inDesc4").value = saved.desc4 || (hLatest ? `${hLatest.sholatNilai} (${hLatest.sholat.length}/13)` : "");
+      document.getElementById("inDesc5").value = saved.desc5 || "";
+      document.getElementById("inCatatanRaport").value = saved.catatan || tLatest?.catatan || hLatest?.catatan || "";
     }
 
-    function syncRaportMetaInputs() {
-      const store = getPenilaianStorage();
-      const m = store.raportMeta || {};
-      const pembinaDariApi = pembinaMap[sheetSelect.value] || "";
-      document.getElementById("rpInputWaliKelas").value = m.waliKelas || pembinaDariApi || "";
-      document.getElementById("rpInputMudir").value = m.mudir || "";
-      document.getElementById("rpInputAdabNilai").value = m.adabNilai ?? "";
-      document.getElementById("rpInputAdabKet").value = m.adabKet || "";
-      document.getElementById("rpInputCatatan").value = m.catatan || "";
-    }
+    document.getElementById("raportSantriSelect").addEventListener("change", () => {
+      syncEditorFromSelectedSantri();
+      renderRaportPreview();
+    });
 
-    document.getElementById("btnSimpanMetaRaport").addEventListener("click", () => {
+    [
+      "inPeriode", "inNis", "inKelasManual", "inWaliKelas", "inMudir",
+      "inNilai1", "inNilai2", "inNilai3", "inNilai4", "inNilai5",
+      "inDesc1", "inDesc2", "inDesc3", "inDesc4", "inDesc5", "inCatatanRaport"
+    ].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderRaportPreview);
+    });
+
+    document.getElementById("btnSaveRaportManual").addEventListener("click", () => {
+      const sel = document.getElementById("raportSantriSelect");
+      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
+      if (!nama) return showMsg(document.getElementById("raportMsg"), "Pilih santri terlebih dahulu.", true);
+
       const store = getPenilaianStorage();
-      const adabRaw = document.getElementById("rpInputAdabNilai").value.trim();
-      store.raportMeta = {
-        waliKelas: document.getElementById("rpInputWaliKelas").value.trim(),
-        mudir: document.getElementById("rpInputMudir").value.trim(),
-        adabNilai: adabRaw === "" ? "" : Math.max(0, Math.min(100, Number(adabRaw))),
-        adabKet: document.getElementById("rpInputAdabKet").value.trim(),
-        catatan: document.getElementById("rpInputCatatan").value.trim()
+      store.raportManual[nama] = {
+        periode: document.getElementById("inPeriode").value.trim(),
+        nis: document.getElementById("inNis").value.trim(),
+        kelasManual: document.getElementById("inKelasManual").value.trim(),
+        waliKelas: document.getElementById("inWaliKelas").value.trim(),
+        mudir: document.getElementById("inMudir").value.trim(),
+        nilai1: document.getElementById("inNilai1").value,
+        nilai2: document.getElementById("inNilai2").value,
+        nilai3: document.getElementById("inNilai3").value,
+        nilai4: document.getElementById("inNilai4").value,
+        nilai5: document.getElementById("inNilai5").value,
+        desc1: document.getElementById("inDesc1").value.trim(),
+        desc2: document.getElementById("inDesc2").value.trim(),
+        desc3: document.getElementById("inDesc3").value.trim(),
+        desc4: document.getElementById("inDesc4").value.trim(),
+        desc5: document.getElementById("inDesc5").value.trim(),
+        catatan: document.getElementById("inCatatanRaport").value.trim()
       };
       savePenilaianStorage(store);
       renderRaportPreview();
-      showMsg(document.getElementById("raportMetaMsg"), "Meta raport (wali kelas, mudir, adab, catatan) tersimpan.");
+      showMsg(document.getElementById("raportMsg"), `Isian raport untuk ${nama} tersimpan.`);
     });
-
-    document.getElementById("raportSantriSelect").addEventListener("change", renderRaportPreview);
-    document.getElementById("raportPeriode").addEventListener("change", renderRaportPreview);
 
     function renderRaportPreview() {
       const sel = document.getElementById("raportSantriSelect");
       const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "";
-      const periode = document.getElementById("raportPeriode").value || "Semester Genap • Tahun Ajaran 2026/2027";
-      const semester = /ganjil/i.test(periode) ? "Ganjil" : "Genap";
-      const tahunAjaran = (periode.match(/202\d\/202\d/) || ["2026/2027"])[0];
-
-      document.getElementById("rpBannerPeriode").textContent = `Periode: ${periode}`;
-      document.getElementById("rpSemester").textContent = semester;
-      document.getElementById("rpTahunAjaran").textContent = tahunAjaran;
-
-      const store = getPenilaianStorage();
-      const meta = store.raportMeta || {};
-      const waliText = meta.waliKelas || pembinaMap[sheetSelect.value] || "-";
-      const mudirText = meta.mudir || "";
-
-      document.getElementById("rpWaliKelas").textContent = waliText;
-      document.getElementById("rpTtdWali").textContent = waliText !== "-" ? waliText : "( ................................... )";
-      document.getElementById("rpTtdMudir").textContent = mudirText || "( ................................... )";
-
       const st = santriList.find((s) => s.nama === nama);
-      if (!st) {
-        document.getElementById("rpNama").textContent = "-";
-        document.getElementById("rpNis").textContent = "-";
-        document.getElementById("rpKelas").textContent = sheetSelect.value || "-";
-        document.getElementById("rpSakit").textContent = "0";
-        document.getElementById("rpIzin").textContent = "0";
-        document.getElementById("rpAlpa").textContent = "0";
-        document.getElementById("rpCatatan").textContent = meta.catatan || "Tuliskan evaluasi singkat perkembangan santri selama Semester Genap serta saran pembiasaan mengaji dan murajaah di rumah.";
-        document.getElementById("raportDetailBody").innerHTML = '<tr><td colspan="5">Pilih santri untuk menampilkan raport.</td></tr>';
-        return;
-      }
 
-      const hList = store.harian.filter((h) => h.nama === nama);
-      const tList = store.triwulan.filter((t) => t.nama === nama);
-      const mList = store.mingguan.filter((m) => m.nama === nama);
-      const surahSet = new Set(hList.flatMap((h) => h.surah || []));
-      const tLatest = tList[0];
-      const hLatest = hList[0];
+      const periode = document.getElementById("inPeriode").value.trim() || "Semester Genap • Tahun Ajaran 2026/2027";
+      const nis = document.getElementById("inNis").value.trim() || (st?.idPendek || "-");
+      const kelas = document.getElementById("inKelasManual").value.trim() || sheetSelect.value || "-";
+      const wali = document.getElementById("inWaliKelas").value.trim() || "-";
+      const mudir = document.getElementById("inMudir").value.trim() || ".................................";
 
-      document.getElementById("rpNama").textContent = st.nama;
-      document.getElementById("rpNis").textContent = st.idPendek || "-";
-      document.getElementById("rpKelas").textContent = sheetSelect.value || "-";
+      document.getElementById("rpPeriodeText").textContent = `Periode: ${periode}`;
+      document.getElementById("rpNama").textContent = st ? st.nama : "-";
+      document.getElementById("rpNis").textContent = nis;
+      document.getElementById("rpKelas").textContent = kelas;
+      document.getElementById("rpWaliKelas").textContent = wali;
+      document.getElementById("rpTtdWali").textContent = wali || ".................................";
+      document.getElementById("rpTtdMudir").textContent = mudir;
 
-      document.getElementById("rpSakit").textContent = String(st.sakit ?? 0);
-      document.getElementById("rpIzin").textContent = String(st.izin ?? 0);
-      document.getElementById("rpAlpa").textContent = String(st.alpa ?? 0);
-
-      const nBacaan = tLatest ? Number(tLatest.bacaan) : "";
-      const nTajwid = tLatest ? Number(tLatest.tajwid) : "";
-      const nHafalan = tLatest ? Number(tLatest.hafalan) : "";
-      const nSholat = tLatest ? Number(tLatest.sholat) : "";
-      const nAdab = meta.adabNilai === "" || meta.adabNilai == null ? "" : Number(meta.adabNilai);
-
-      const surahListText = Array.from(surahSet).slice(0, 6).join(", ");
-      const rows = [
-        [
-          "1",
-          "Bacaan Al-Qur’an / Iqra / Tilawati",
-          nBacaan === "" ? "-" : String(nBacaan),
-          predikatHuruf(nBacaan),
-          hLatest?.iqra || (tLatest ? "Evaluasi ujian triwulan" : "Belum ada catatan setoran")
-        ],
-        [
-          "2",
-          "Tajwid & Gharib",
-          nTajwid === "" ? "-" : String(nTajwid),
-          predikatHuruf(nTajwid),
-          tLatest?.catatan || (hLatest?.catatan ? `Catatan harian: ${hLatest.catatan}` : "Penerapan hukum bacaan dalam pembinaan")
-        ],
-        [
-          "3",
-          "Hafalan Juz’amma / Surah Pilihan",
-          nHafalan === "" ? "-" : String(nHafalan),
-          predikatHuruf(nHafalan),
-          surahSet.size ? `Lancar ${surahSet.size} surah (${surahListText}${surahSet.size > 6 ? ", ..." : ""})` : "Belum ada hafalan tercatat"
-        ],
-        [
-          "4",
-          "Doa Harian & Bacaan Shalat",
-          nSholat === "" ? "-" : String(nSholat),
-          predikatHuruf(nSholat),
-          hLatest ? `${hLatest.sholatNilai} (${hLatest.sholat.length}/13 rukun/bacaan)` : "Belum ada catatan praktik"
-        ],
-        [
-          "5",
-          "Adab, Akhlak & Kedisiplinan",
-          nAdab === "" ? "-" : String(nAdab),
-          predikatHuruf(nAdab),
-          meta.adabKet || `Sikap di majelis & kehadiran (Hadir: ${st.hadir ?? 0}, Izin: ${st.izin ?? 0}, Sakit: ${st.sakit ?? 0}, Alpa: ${st.alpa ?? 0})`
-        ]
+      const bidang = [
+        ["1", "Bacaan Al-Qur'an / Iqra / Tilawati", document.getElementById("inNilai1").value, document.getElementById("inDesc1").value.trim() || "Ketepatan makhraj, kelancaran, dan tartil"],
+        ["2", "Tajwid & Gharib", document.getElementById("inNilai2").value, document.getElementById("inDesc2").value.trim() || "Penerapan hukum bacaan"],
+        ["3", "Hafalan Juz'amma / Surah Pilihan", document.getElementById("inNilai3").value, document.getElementById("inDesc3").value.trim() || "Contoh: Lancar s.d. QS. An-Naba"],
+        ["4", "Doa Harian & Bacaan Shalat", document.getElementById("inNilai4").value, document.getElementById("inDesc4").value.trim() || "Hafalan dan praktik"],
+        ["5", "Adab, Akhlak & Kedisiplinan", document.getElementById("inNilai5").value, document.getElementById("inDesc5").value.trim() || "Sikap di majelis dan pergaulan"]
       ];
 
-      document.getElementById("raportDetailBody").innerHTML = rows.map((r) =>
-        `<tr>
-          <td>${r[0]}</td>
-          <td>${escapeHtml(r[1])}</td>
-          <td>${escapeHtml(r[2])}</td>
-          <td><strong>${escapeHtml(r[3])}</strong></td>
-          <td>${escapeHtml(r[4])}</td>
-        </tr>`
-      ).join("");
+      document.getElementById("raportDetailBody").innerHTML = bidang.map((b) => {
+        const nilaiText = b[2] === "" ? "-" : String(b[2]);
+        const pred = calcPredikat(b[2]);
+        return `<tr>
+          <td>${b[0]}</td>
+          <td>${escapeHtml(b[1])}</td>
+          <td>${escapeHtml(nilaiText)}</td>
+          <td>${escapeHtml(pred)}</td>
+          <td>${escapeHtml(b[3])}</td>
+        </tr>`;
+      }).join("");
 
+      document.getElementById("rpSakit").textContent = st ? (st.sakit ?? 0) : 0;
+      document.getElementById("rpIzin").textContent = st ? (st.izin ?? 0) : 0;
+      document.getElementById("rpAlpa").textContent = st ? (st.alpa ?? 0) : 0;
       document.getElementById("rpCatatan").textContent =
-        meta.catatan ||
-        tLatest?.catatan ||
-        mList[0]?.catatan ||
-        hLatest?.catatan ||
-        `Pertahankan semangat mengaji dan murajaah di rumah. Total evaluasi mingguan: ${mList.length} kali.`;
+        document.getElementById("inCatatanRaport").value.trim() ||
+        "Evaluasi singkat perkembangan santri selama Semester Genap serta saran pembiasaan mengaji dan murajaah di rumah.";
     }
 
     document.getElementById("btnPrintRaport").addEventListener("click", () => {
       const box = document.getElementById("raportPreview");
-      printArea.innerHTML = `<div class="print-page">${box.outerHTML}</div>`;
+      printArea.innerHTML = `<div class="print-page"><div style="width:100%;max-width:780px;">${box.outerHTML}</div></div>`;
       window.print();
     });
 
     document.getElementById("btnPdfRaport").addEventListener("click", async () => {
       const box = document.getElementById("raportPreview");
-      const sel = document.getElementById("raportSantriSelect");
-      const nama = sel.options[sel.selectedIndex]?.dataset?.nama || "Santri";
+      const nama = document.getElementById("raportSantriSelect").options[document.getElementById("raportSantriSelect").selectedIndex]?.dataset?.nama || "Santri";
       const canvas = await html2canvas(box, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
       const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       addElementFittedToPdfPage(pdf, canvas, 10);
@@ -1588,10 +1622,6 @@
     });
 
     // Rekap & Export
-    function buildGroupReportText() {
-      return "";
-    }
-
     function renderRekapTable() {
       const store = getPenilaianStorage();
       const body = document.getElementById("rekapBody");
@@ -1630,9 +1660,9 @@
     document.getElementById("btnHapusNilaiKelas").addEventListener("click", () => {
       if (!confirm(`Hapus semua penilaian lokal untuk kelas ${sheetSelect.value}?`)) return;
       const store = getPenilaianStorage();
-      store.harian = []; store.mingguan = []; store.triwulan = [];
+      store.harian = []; store.mingguan = []; store.triwulan = []; store.raportManual = {};
       savePenilaianStorage(store);
-      renderHarianTable(); renderMingguanTable(); renderTriwulanTable(); renderRaportPreview(); renderRekapTable();
+      renderHarianTable(); renderMingguanTable(); renderTriwulanTable(); syncEditorFromSelectedSantri(); renderRaportPreview(); renderRekapTable();
       showMsg(document.getElementById("rekapMsg"), "Penilaian lokal kelas dihapus.");
     });
 
